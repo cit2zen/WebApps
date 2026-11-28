@@ -7,7 +7,7 @@
       "공개 호스트는 전부 Cloudflare 터널 → 홈서버 Coolify 프록시(:80). 예외는 host 필드에 명시(github-pages)",
       "옛 주소는 extraDomains(별칭) 또는 301로 유지해 링크가 깨지지 않게 한다"
   ],
-  "updated": "2026-09-27",
+  "updated": "2026-11-29",
   "services": [
     {"name": "onvoicing", "type": "static", "dir": "onvoicing", "url": "https://onvoicing.cityzen.kr", "host": null, "db": null, "status": "retired", "$note": "Railway 트라이얼 만료로 중단. DNS·Railway 인증 레코드 삭제(2026-09-27). 소스만 보존"},
     {"name": "balancegame", "type": "flask", "dir": "balancegame", "url": "https://balancegame.cityzen.kr", "extraDomains": ["balancegame-settings.cityzen.kr"], "host": "home-server", "coolifyUuid": "jw3av65bvuwypny9z99bokng", "db": "balancegame-db", "status": "live"},
@@ -35,6 +35,7 @@
     {"name": "cityzen-web", "type": "next", "dir": null, "repo": "cit2zen/cityzen-web", "url": "https://cityzen.kr", "host": "home-server", "coolifyUuid": "ef1m5xfh0dtpnpk2fe072rl1", "db": "cityzen-web-db", "status": "live"},
     {"name": "typing", "type": "next", "dir": null, "repo": "cit2zen/webapp-personal", "baseDir": "/typing", "url": "https://typing.cityzen.kr", "host": "home-server", "coolifyUuid": "ontrubtq5lxdcs01y53r481g", "db": "shared-postgres/typing", "status": "live", "$note": "개인 타자 연습 — 원본 C:\\Factory\\develop_web\\typing, webapp-personal에 git subtree(수정 후 subtree push → hs_deploy deploy typing). 시작 시 instrumentation이 마이그레이션·코퍼스 시드. DB는 shared-postgres의 typing(Coolify 예약 백업·오프사이트 백업 대상에 포함). 앞단 Cloudflare Access 필요(사용자 설정)"},
     {"name": "todo", "type": "static", "dir": "todo", "url": "https://todo.cityzen.kr", "host": "github-pages", "db": null, "status": "live", "$note": "Vite+React 빌드형 정적 앱 — GitHub Pages(Actions deploy-todo-pages.yml, todo/** 푸시 시 자동배포). Railway 트라이얼 만료로 무료 대안 채택(2026-07-24). Dockerfile은 Railway 복귀 대비 보존"},
-    {"name": "tradeagent", "type": "python", "dir": null, "repo": "cit2zen/webapp-personal", "baseDir": "/TradeAgent", "url": "https://tradeagent.cityzen.kr", "host": "home-server", "coolifyUuid": "ejw5ivigz0yuygbrerfqycxs", "db": null, "status": "live", "$note": "개인용 AI 자동거래 대시보드(원본 C:\\Factory\\TradeAgent). 공개 갤러리 비노출"}
+    {"name": "tradeagent", "type": "python", "dir": null, "repo": "cit2zen/webapp-personal", "baseDir": "/TradeAgent", "url": "https://tradeagent.cityzen.kr", "host": "home-server", "coolifyUuid": "ejw5ivigz0yuygbrerfqycxs", "db": null, "status": "live", "$note": "개인용 AI 자동거래 대시보드(원본 C:\\Factory\\TradeAgent). 공개 갤러리 비노출"},
+    {"name": "achim", "type": "flask", "dir": null, "repo": "cit2zen/webapp-personal", "baseDir": "/achim", "url": "https://achim.cityzen.kr", "host": "home-server", "coolifyUuid": "g7shqbhw1kh06o83ymmwxwr8", "coolifyProject": "basic", "db": "shared-postgres/achim", "status": "live", "$note": "오늘아침 — 송파구 날씨 + 한국·세계·해커뉴스 아침 브리핑(개인용 PWA, 비밀번호 잠금). 앱 안 1분 점검 루프가 알림 40분 전에 브리핑을 만든다(gunicorn 워커 1 전제). LLM=CLAUDE_CODE_OAUTH_TOKEN. Coolify 프로젝트 basic(hs_deploy.py는 HS_PROJECT=basic). DB는 shared-postgres의 achim(예약 백업 대상 아님). 공개 갤러리 비노출"}
   ]
 }
