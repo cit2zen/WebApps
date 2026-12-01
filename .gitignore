@@ -35,6 +35,8 @@
 !/voice-planner
 !/doltap
 !/bunri
+# 정적 앱(apps/<이름>/) — 앱마다 이 파일을 고치지 않는다
+!/apps
 
 # 의존성/빌드 산출물은 어느 앱이든 추적 제외
 node_modules/
