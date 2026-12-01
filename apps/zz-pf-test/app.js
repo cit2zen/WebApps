@@ -1,2 +1,2 @@
-// 표식: pf-marker-v1
-document.querySelector("#app").textContent = "pf-marker-v1";
+// 표식: pf-marker-v2
+document.querySelector("#app").textContent = "pf-marker-v2";
