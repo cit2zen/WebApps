@@ -195,6 +195,7 @@ a{color:inherit}
   const ACCENTS = ["cyan", "vio", "mag", "amb"];
   const OK_PATH = /^\/[a-z0-9][a-z0-9-]{0,40}\/$/;
   const OK_SHA = /^[0-9a-f]{7,40}$/;
+  const OK_VER = /^\d{1,4}\.\d{1,4}$/;
 
   const ul = document.getElementById("apps");
   const kicker = document.getElementById("kicker");
@@ -235,7 +236,15 @@ a{color:inherit}
     const ft = el("span", "lv-ft");
     ft.append(el("span", "lv-chip", m.tag || "APP"));
     const sha = String(a.sha || "");
-    if (OK_SHA.test(sha)) {
+    const ver = typeof a.ver === "string" ? a.ver : "";
+    if (OK_VER.test(ver)) {
+      // 승격할 때 매긴 번호(v1.0, v1.1 …). 어떤 코드인지는 커밋 앞 7자리를 툴팁으로 남긴다.
+      const pin = el("span", "lv-pin");
+      pin.append(el("code", "", "v" + ver));
+      if (OK_SHA.test(sha)) pin.title = "커밋 " + sha.slice(0, 7);
+      ft.append(pin);
+    } else if (OK_SHA.test(sha)) {
+      // 번호가 아직 없는 앱은 고정한 커밋 앞 7자리를 보여 준다.
       const pin = el("span", "lv-pin", "고정 버전 ");
       pin.append(el("code", "", sha.slice(0, 7)));
       ft.append(pin);
