@@ -89,7 +89,7 @@ function startTitleEdit(titleEl) {
     done = true;
     const val = input.value.trim();
     if (!save || !val || val === old) { renderTitle(titleEl, old); return; }
-    const res = await fetch(`/api/items/${id}`, {
+    const res = await fetch(u(`/api/items/${id}`), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: val })
@@ -134,7 +134,7 @@ photoInput.addEventListener('change', async () => {
   const fd = new FormData();
   fd.append('image', file);
   try {
-    const res = await fetch(`/api/items/${id}/image`, { method: 'POST', body: fd });
+    const res = await fetch(u(`/api/items/${id}/image`), { method: 'POST', body: fd });
     if (res.ok) {
       await loadItems();
       showMsg(status, '사진이 변경됐어요!');
@@ -157,7 +157,7 @@ function showEmptyIfNeeded() {
 }
 
 async function loadItems() {
-  const res = await fetch('/api/items');
+  const res = await fetch(u('/api/items'));
   const items = await res.json();
   grid.innerHTML = '';
   items.forEach(item => grid.appendChild(renderItem(item)));
@@ -182,7 +182,7 @@ btnAdd.addEventListener('click', async () => {
   btnAdd.textContent = '추가 중...';
   status.textContent = '';
 
-  const res = await fetch('/api/items', { method: 'POST', body: fd });
+  const res = await fetch(u('/api/items'), { method: 'POST', body: fd });
   btnAdd.disabled = false;
   btnAdd.textContent = '추가하기';
 
@@ -214,7 +214,7 @@ grid.addEventListener('click', async e => {
   const rot = e.target.closest('.btn-rotate');
   if (rot) {
     rot.disabled = true;
-    const res = await fetch(`/api/items/${rot.dataset.id}/rotate`, {
+    const res = await fetch(u(`/api/items/${rot.dataset.id}/rotate`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dir: rot.dataset.dir })
@@ -242,7 +242,7 @@ grid.addEventListener('click', async e => {
   const id = btn.dataset.id;
   if (!confirm('삭제할까요?')) return;
   btn.disabled = true;
-  const res = await fetch(`/api/items/${id}`, { method: 'DELETE' });
+  const res = await fetch(u(`/api/items/${id}`), { method: 'DELETE' });
   if (res.ok) {
     document.querySelector(`.item-card[data-id="${id}"]`)?.remove();
     showEmptyIfNeeded();

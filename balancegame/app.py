@@ -5,6 +5,8 @@ import uuid
 from pathlib import Path
 from functools import wraps
 
+from flask.sessions import SecureCookieSessionInterface
+from werkzeug.middleware.proxy_fix import ProxyFix
 from flask import (
     Flask, request, session, redirect, url_for,
     render_template, jsonify, send_from_directory
@@ -14,6 +16,8 @@ import psycopg2.extras
 from PIL import Image, ImageOps
 
 app = Flask(__name__)
+# Traefik StripPrefix가 붙이는 X-Forwarded-Prefix → SCRIPT_NAME (url_for/redirect/script_root에 접두사 반영)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_prefix=1)
 app.secret_key = os.environ["SECRET_KEY"]
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "true").lower() == "true"
@@ -28,6 +32,8 @@ PASSWORD = os.environ["BALANCE_PASSWORD"]
 # 크로스 링크용 고정 호스트 (request.host = Host 헤더 신뢰 회피). 기본값=운영 도메인.
 GAME_HOST = os.environ.get("GAME_HOST", "balancegame.cityzen.kr")
 SETTINGS_HOST = os.environ.get("SETTINGS_HOST", "balancegame-settings.cityzen.kr")
+# 하위 경로 모드(test.cityzen.kr/<접두사>/): 접두사가 설정 접두사면 설정 모드
+SETTINGS_PREFIX = "/balancegame-settings"
 
 
 # ── DB ──────────────────────────────────────────────────────────────
@@ -91,8 +97,29 @@ def login_required(f):
 
 
 def is_settings_host():
+    """설정 모드 판정 한 곳 — 하위 경로 모드는 접두사, 옛 호스트 모드는 호스트명 정확 비교."""
+    prefix = request.script_root
+    if prefix:
+        return prefix == SETTINGS_PREFIX
     # Host 헤더의 포트는 떼고 호스트명 정확 비교 (부분 문자열 매칭 금지)
     return request.host.partition(":")[0] == SETTINGS_HOST.partition(":")[0]
+
+
+class PrefixCookieSessionInterface(SecureCookieSessionInterface):
+    """접두사 모드에서 세션 쿠키 이름·Path를 접두사별로 분리 (같은 호스트의 게임/설정/타 앱 충돌 방지)."""
+
+    def get_cookie_name(self, app):
+        prefix = request.script_root
+        if not prefix:
+            return app.config["SESSION_COOKIE_NAME"]
+        return "bg_" + prefix.strip("/").replace("-", "_") + "_session"
+
+    def get_cookie_path(self, app):
+        prefix = request.script_root
+        return prefix + "/" if prefix else super().get_cookie_path(app)
+
+
+app.session_interface = PrefixCookieSessionInterface()
 
 
 @app.errorhandler(413)
@@ -103,6 +130,10 @@ def request_too_large(e):
 @app.context_processor
 def inject_cross_url():
     """게임 ↔ 설정 호스트 전환 링크 — request.host(조작 가능) 대신 고정 호스트 사용."""
+    if request.script_root:  # 하위 경로 모드: 같은 호스트의 형제 경로
+        if is_settings_host():
+            return {"cross_url": "/balancegame/", "cross_label": "게임으로 →"}
+        return {"cross_url": SETTINGS_PREFIX + "/", "cross_label": "설정 →"}
     if is_settings_host():
         return {"cross_url": f"//{GAME_HOST}/", "cross_label": "게임으로 →"}
     return {"cross_url": f"//{SETTINGS_HOST}/", "cross_label": "설정 →"}

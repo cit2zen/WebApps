@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}설정{% endblock %}
 {% block appbar_end %}<a href="{{ cross_url }}" class="pol-btn-ghost pol-btn-sm appbar-link">{{ cross_label }}</a>
-<a href="/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
+<a href="{{ request.script_root }}/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
 {% block body %}
 <main class="settings-wrap">
   <nav class="settings-nav" aria-label="설정 탭">
     <div class="pol-seg settings-tabs">
-      <a href="/" class="snav-btn" data-tab="items">항목 관리</a>
-      <a href="/sets-manage" class="snav-btn" data-tab="sets">셋 관리</a>
+      <a href="{{ request.script_root }}/" class="snav-btn" data-tab="items">항목 관리</a>
+      <a href="{{ request.script_root }}/sets-manage" class="snav-btn" data-tab="sets">셋 관리</a>
     </div>
   </nav>
 
@@ -46,13 +46,13 @@
   </div>
 </main>
 
-<script src="/static/utils.js?v=1"></script>
-<script src="/static/settings.js?v=5"></script>
-<script src="/static/sets.js?v=5"></script>
+<script src="{{ request.script_root }}/static/utils.js?v=1"></script>
+<script src="{{ request.script_root }}/static/settings.js?v=5"></script>
+<script src="{{ request.script_root }}/static/sets.js?v=5"></script>
 <script>
 (function () {
   function getInitTab() {
-    return location.pathname.startsWith('/sets') ? 'sets' : 'items';
+    return location.pathname.indexOf('/sets', (window.BASE || '').length) === (window.BASE || '').length ? 'sets' : 'items';
   }
 
   function switchTab(tab) {

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}결과{% endblock %}
-{% block appbar_end %}<a href="/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
+{% block appbar_end %}<a href="{{ request.script_root }}/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
 {% block body %}
 <main class="result-wrap">
   <h1 class="page-title">🏆 최종 우승</h1>
@@ -19,10 +19,10 @@
     </table>
   </div>
   <div class="result-actions">
-    <a href="/" class="pol-btn-primary pol-btn-lg">메인 화면으로</a>
+    <a href="{{ request.script_root }}/" class="pol-btn-primary pol-btn-lg">메인 화면으로</a>
   </div>
 </main>
-<script src="/static/utils.js?v=1"></script>
+<script src="{{ request.script_root }}/static/utils.js?v=1"></script>
 <script>
 const winner = JSON.parse(sessionStorage.getItem('winner') || 'null');
 if (winner) {
@@ -37,7 +37,7 @@ if (winner) {
 }
 
 const setId = sessionStorage.getItem('selectedSetId');
-const url = setId ? `/api/rankings?set_id=${setId}` : '/api/rankings';
+const url = setId ? u(`/api/rankings?set_id=${setId}`) : u('/api/rankings');
 fetch(url).then(r => r.json()).then(items => {
   const tbody = document.getElementById('ranking-body');
   tbody.innerHTML = items.map((item, i) => `
