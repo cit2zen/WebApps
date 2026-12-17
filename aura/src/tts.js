@@ -44,7 +44,7 @@ export class TTS {
     if (!text) return;
     this.cancel();
     try {
-      const res = await fetch('/api/tts', {
+      const res = await fetch('api/tts', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ text }),

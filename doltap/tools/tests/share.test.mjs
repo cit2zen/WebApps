@@ -10,7 +10,7 @@ const abort = () => { const e = new Error('취소'); e.name = 'AbortError'; retu
 
 test('실례 2 → 공유 텍스트 7행이 §5 원문과 같다', () => {
   const want = ['돌탑 #1 🪨 148.5cm (19/24)', '🟫🟨🟫🟫🟨🟫', '💥🟫🟫🟫🟨🟫', '🟫🟫💥🟫🟫🟨', '🟫🟫🟫💥⬜⬜',
-    '🔥연속 1일 · 도전 2/3', 'https://games.cityzen.kr/doltap/?d=20261001&c=1485'].join('\n');
+    '🔥연속 1일 · 도전 2/3', 'https://test.cityzen.kr/doltap/?d=20261001&c=1485'].join('\n');
   assert.equal(buildShareText({ run: RUN, set: SET, mode: 'official', streak: 1, tries: 2 }), want);
 });
 
@@ -18,7 +18,7 @@ test('과거 날짜 연습: 1행 연습 머리말, 6행 없음, 7행 ?d=그 날�
   const t = buildShareText({ run: RUN, set: { day: '20260930', n: 0 }, mode: 'practice' }).split('\n');
   assert.equal(t.length, 6);
   assert.equal(t[0], '돌탑 연습 🪨 148.5cm (19/24)');
-  assert.equal(t[5], 'https://games.cityzen.kr/doltap/?d=20260930&c=1485');
+  assert.equal(t[5], 'https://test.cityzen.kr/doltap/?d=20260930&c=1485');
 });
 
 test('랜덤 연습: 마지막 행은 파라미터 없는 URL', () => {

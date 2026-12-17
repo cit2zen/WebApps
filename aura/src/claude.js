@@ -18,7 +18,7 @@ export class Claude {
   async send(userText) {
     let res;
     try {
-      res = await fetch('/api/chat', {
+      res = await fetch('api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ message: userText, sessionId: this.sessionId }),
