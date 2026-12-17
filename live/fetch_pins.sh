@@ -14,6 +14,9 @@ for name in $(echo "$LIVE_PINS" | jq -r 'keys[]'); do
   sha=$(echo "$LIVE_PINS" | jq -r --arg n "$name" '.[$n].sha')
   echo "$sha" | grep -Eq '^[0-9a-f]{40}$' || { echo "bad sha for $name" >&2; exit 1; }
   title=$(echo "$LIVE_PINS" | jq -r --arg n "$name" '.[$n].title // $n')
+  # 버전 번호(문자열 "1.10" 형식). 없으면 필드를 뺀다. 숫자로 오면 1.1이 되므로 문자열만 받는다.
+  ver=$(echo "$LIVE_PINS" | jq -r --arg n "$name" '.[$n].ver | if type=="string" then . else "" end')
+  if [ -n "$ver" ]; then echo "$ver" | grep -Eq '^[0-9]{1,4}\.[0-9]{1,4}$' || { echo "bad ver for $name" >&2; exit 1; }; fi
   if [ "$kind" = static ]; then
     dir=$(echo "$LIVE_PINS" | jq -r --arg n "$name" '.[$n].dir')
     echo "$dir" | grep -Eq '^[a-z0-9][a-z0-9-]{0,40}$' || { echo "bad dir for $name" >&2; exit 1; }
@@ -28,9 +31,9 @@ for name in $(echo "$LIVE_PINS" | jq -r 'keys[]'); do
       tar -xzf "$t/a.tgz" -C "$t" "$root/$f" 2>/dev/null && cp "$t/$root/$f" "$OUT/$f" || true
     done
     rm -rf "$t"
-    LIST=$(echo "$LIST" | jq -c --arg n "$name" --arg s "$sha" --arg k "$kind" --arg t "$title" --arg p "/$dir/" '. + [{name:$n,kind:$k,sha:$s,title:$t,path:$p}]')
+    LIST=$(echo "$LIST" | jq -c --arg n "$name" --arg s "$sha" --arg k "$kind" --arg t "$title" --arg p "/$dir/" --arg v "$ver" '. + [{name:$n,kind:$k,sha:$s,title:$t,path:$p} + (if $v=="" then {} else {ver:$v} end)]')
   else
-    LIST=$(echo "$LIST" | jq -c --arg n "$name" --arg s "$sha" --arg k "$kind" --arg t "$title" --arg p "/$name/" '. + [{name:$n,kind:$k,sha:$s,title:$t,path:$p}]')
+    LIST=$(echo "$LIST" | jq -c --arg n "$name" --arg s "$sha" --arg k "$kind" --arg t "$title" --arg p "/$name/" --arg v "$ver" '. + [{name:$n,kind:$k,sha:$s,title:$t,path:$p} + (if $v=="" then {} else {ver:$v} end)]')
   fi
 done
 echo "$LIST" > "$OUT/apps.json"
