@@ -26,11 +26,29 @@ footer a{color:var(--mute)}
 <main>
 <h1>hs <span>live</span></h1>
 <p class="sub">품질 기준을 통과해 버전을 고정한 앱만 올라오는 곳이에요.</p>
-<ul>
-<li><a class="app" href="./fps/"><span class="e">🎯</span><span class="t"><b>Overclock Arena</b><small>시간이 곧 체력인 FPS · 데스크톱</small></span><span class="v">fps</span></a></li>
-<li><a class="app" href="./achim/"><span class="e">🌤️</span><span class="t"><b>오늘아침</b><small>송파구 날씨와 오늘의 뉴스</small></span><span class="v">achim</span></a></li>
-</ul>
+<ul id="apps"><li class="mute">불러오는 중…</li></ul>
 <footer>작업 중인 최신 버전은 <a href="https://games.cityzen.kr/">테스트 주소</a>(games · achim 등 *.cityzen.kr)에 있어요.</footer>
 </main>
+<script>
+(async () => {
+  const ul = document.getElementById("apps");
+  const NAMES = { fps: "Overclock Arena", achim: "오늘아침" };
+  try {
+    const list = await (await fetch("apps.json", { cache: "no-store" })).json();
+    ul.replaceChildren();
+    if (!list.length) { const li = document.createElement("li"); li.className = "mute"; li.textContent = "아직 올라온 앱이 없어요."; ul.append(li); return; }
+    for (const a of list) {
+      const li = document.createElement("li"), link = document.createElement("a");
+      link.className = "app"; link.href = "." + a.path;
+      const t = document.createElement("span"); t.className = "t";
+      const b = document.createElement("b"); b.textContent = NAMES[a.name] || a.title || a.name;
+      const sm = document.createElement("small"); sm.textContent = "고정 버전 " + a.sha.slice(0, 7);
+      t.append(b, sm);
+      const v = document.createElement("span"); v.className = "v"; v.textContent = a.name;
+      link.append(t, v); li.append(link); ul.append(li);
+    }
+  } catch (e) { ul.textContent = "목록을 불러오지 못했어요."; }
+})();
+</script>
 </body>
 </html>

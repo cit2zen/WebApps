@@ -8,4 +8,21 @@ server {
         add_header Cache-Control "no-cache";
         try_files $uri $uri/ =404;
     }
+
+    # Unity WebGL(Brotli) — subway 처럼 사전 압축 파일을 쓰는 앱용(games 와 같은 규칙)
+    location ~ ^/subway/.+\.(data|symbols\.json)\.br$ {
+        add_header Content-Encoding br;
+        add_header Cache-Control "no-cache";
+        types { } default_type application/octet-stream;
+    }
+    location ~ ^/subway/.+\.js\.br$ {
+        add_header Content-Encoding br;
+        add_header Cache-Control "no-cache";
+        types { } default_type application/javascript;
+    }
+    location ~ ^/subway/.+\.wasm\.br$ {
+        add_header Content-Encoding br;
+        add_header Cache-Control "no-cache";
+        types { } default_type application/wasm;
+    }
 }
