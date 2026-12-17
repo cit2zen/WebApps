@@ -3,51 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06060b">
 <title>hs live — 배포된 앱</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;900&family=Geist+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--ink:#eef0f4;--mute:#8d95a6;--ok:#3ddc97}
+/* hs live 허브 — Neon Arcade. 토큰 값은 cityzen-ui.css 의 --cz-* 와 같다. 색·폰트·간격은 아래 토큰으로만 쓴다.
+   고정한 앱이 루트의 cityzen-ui.css 를 덮어써도 허브가 변하지 않게 이 파일 안에 둔다. */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{
+  --cz-bg:#06060b; --cz-bg-inner:#0c0c14; --cz-bg-card:rgba(255,255,255,.03); --cz-shade:#000;
+  --cz-tx:#eef0ff; --cz-tx-dim:#9a9ac0; --cz-tx-mute:#64647e; --cz-on-neon:#06060a;
+  --cz-cyan:#5ef2ff; --cz-mag:#ff4fc8; --cz-grn:#39ff96; --cz-amb:#ffd250; --cz-vio:#a98bff;
+  --cz-line:rgba(255,255,255,.08); --cz-edge:color-mix(in srgb,var(--cz-tx) 9%,var(--cz-bg));
+  --cz-r:16px; --cz-rs:12px; --cz-pill:999px;
+  --cz-font:'Geist','Noto Sans KR',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --cz-font-ko:'Noto Sans KR','Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --cz-mono:'Geist Mono',ui-monospace,monospace;
+  --sp-4:4px; --sp-6:6px; --sp-8:8px; --sp-10:10px; --sp-12:12px; --sp-16:16px; --sp-20:20px; --sp-24:24px; --sp-28:28px; --sp-32:32px; --sp-48:48px; --sp-64:64px;
+  --fs-11:.6875rem; --fs-12:.75rem; --fs-13:.8125rem; --fs-14:.875rem; --fs-15:.9375rem; --fs-17:1.0625rem; --fs-20:1.25rem;
+  --maxw:1080px; --u:1vw;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Noto Sans KR",sans-serif;padding:48px 20px}
-main{max-width:720px;margin:0 auto}
-h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
-h1 span{color:var(--ok)}
-p.sub{color:var(--mute);margin:0 0 32px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-a.app{display:flex;align-items:center;gap:16px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
-a.app:hover{border-color:var(--ok);transform:translateY(-1px)}
-.e{font-size:30px}.t{flex:1}.t b{display:block;font-size:18px}.t small{color:var(--mute)}
-.v{font:12px ui-monospace,monospace;color:var(--ok);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
-footer{margin-top:36px;color:var(--mute);font-size:13px}
-footer a{color:var(--mute)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--cz-bg);color:var(--cz-tx);font-family:var(--cz-font);font-size:var(--fs-15);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+
+/* ── 배경: orb 3개 + 그리드 + 스캔라인 (kit 의 .cz-fx) ── */
+.cz-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.cz-fx .cz-orbs{position:absolute;inset:0;filter:blur(130px);opacity:.24}
+.cz-fx .cz-orb{position:absolute;width:calc(54*var(--u));height:calc(54*var(--u));border-radius:50%;mix-blend-mode:screen;animation:cz-drift 28s ease-in-out infinite}
+.cz-fx .cz-orb.o1{background:radial-gradient(circle,var(--cz-cyan),transparent 78%);top:calc(-12*var(--u));left:calc(-8*var(--u))}
+.cz-fx .cz-orb.o2{background:radial-gradient(circle,var(--cz-mag),transparent 78%);top:calc(-6*var(--u));right:calc(-10*var(--u));animation-delay:-9s}
+.cz-fx .cz-orb.o3{background:radial-gradient(circle,var(--cz-vio),transparent 78%);top:calc(32*var(--u));left:calc(32*var(--u));animation-delay:-18s}
+.cz-fx .cz-grid{position:absolute;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--cz-cyan) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--cz-cyan) 5%,transparent) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(120% 80% at 50% 0%,#000,transparent 82%);mask-image:radial-gradient(120% 80% at 50% 0%,#000,transparent 82%);animation:cz-grid 20s linear infinite}
+.cz-fx .cz-scan{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,color-mix(in srgb,var(--cz-shade) 6%,transparent) 2px 3px);mix-blend-mode:overlay;opacity:.22}
+@keyframes cz-drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(calc(6*var(--u)),calc(4*var(--u))) scale(1.12)}66%{transform:translate(calc(-5*var(--u)),calc(3*var(--u))) scale(.92)}}
+@keyframes cz-grid{to{background-position:0 46px,46px 0}}
+@keyframes cz-blink{50%{opacity:.3}}
+@keyframes cz-hue{to{background-position:300% 0}}
+@keyframes lv-shim{to{background-position:-200% 0}}
+
+/* ── 틀 ── */
+.lv-page{position:relative;z-index:1;container-type:inline-size;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.lv-nav,.lv-wrap{--pad:var(--sp-16);width:100%;max-width:var(--maxw);margin:0 auto}
+.lv-nav{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--pad);border-bottom:1px solid var(--cz-line)}
+.lv-logo{font-family:var(--cz-mono);font-weight:700;font-size:var(--fs-17);color:var(--cz-tx);text-decoration:none;text-shadow:0 0 18px color-mix(in srgb,var(--cz-cyan) 60%,transparent);border-radius:var(--sp-8)}
+.lv-logo b{background:linear-gradient(90deg,var(--cz-cyan),var(--cz-vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lv-navlink{margin-left:auto;font-family:var(--cz-font-ko);font-size:var(--fs-13);color:var(--cz-tx-dim);text-decoration:none;padding:var(--sp-8) var(--sp-12);border-radius:var(--sp-8);transition:color .15s,background .15s}
+.lv-navlink:hover{color:var(--cz-tx);background:color-mix(in srgb,var(--cz-tx) 6%,transparent)}
+.lv-wrap{flex:1;padding:0 var(--pad)}
+
+/* ── hero ── */
+.lv-hero{padding:var(--sp-32) 0 0}
+.lv-kicker{display:inline-flex;align-items:center;gap:var(--sp-8);margin:0 0 var(--sp-16);padding:var(--sp-6) var(--sp-12);border:1px solid var(--cz-line);border-radius:var(--cz-pill);background:color-mix(in srgb,var(--cz-cyan) 5%,transparent);font-family:var(--cz-mono);font-size:var(--fs-11);letter-spacing:.18em;text-transform:uppercase;color:var(--cz-cyan)}
+.lv-dot{width:6px;height:6px;border-radius:50%;background:var(--cz-grn);box-shadow:0 0 8px var(--cz-grn);animation:cz-blink 1.6s infinite}
+.lv-kicker[data-state="off"]{color:var(--cz-amb);background:color-mix(in srgb,var(--cz-amb) 5%,transparent)}
+.lv-kicker[data-state="off"] .lv-dot{background:var(--cz-amb);box-shadow:0 0 8px var(--cz-amb);animation:none}
+.lv-hero h1{margin:0;font-size:clamp(3.25rem,15cqw,5.5rem);font-weight:900;letter-spacing:-.04em;line-height:.95}
+.lv-glow{background:linear-gradient(90deg,var(--cz-cyan),var(--cz-vio),var(--cz-mag),var(--cz-cyan));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cz-hue 6s linear infinite;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--cz-vio) 34%,transparent))}
+.lv-sub{margin:var(--sp-16) 0 0;max-width:30em;font-family:var(--cz-font-ko);font-size:var(--fs-15);line-height:1.6;color:var(--cz-tx-dim);word-break:keep-all}
+.lv-bar{list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-8);margin:var(--sp-20) 0 0;padding:0}
+.lv-bar li{display:inline-flex;align-items:center;gap:var(--sp-6);padding:var(--sp-4) var(--sp-10);border:1px solid var(--cz-line);border-radius:var(--cz-pill);background:var(--cz-bg-card);font-family:var(--cz-font-ko);font-size:var(--fs-12);color:var(--cz-tx-dim);white-space:nowrap}
+.lv-bar li::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cz-grn);box-shadow:0 0 6px var(--cz-grn)}
+
+/* ── 구역 라벨 ── */
+.lv-label{display:flex;align-items:center;gap:var(--sp-12);margin:var(--sp-32) 0 var(--sp-12);font-family:var(--cz-mono);font-size:var(--fs-11);font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--cz-tx-dim)}
+.lv-label::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--cz-cyan);box-shadow:0 0 10px var(--cz-cyan);animation:cz-blink 2s infinite}
+.lv-label::after{content:'';order:2;flex:1;height:1px;background:linear-gradient(90deg,var(--cz-line),transparent)}
+.lv-label b{order:3;font-weight:700;letter-spacing:.1em;color:var(--cz-cyan)}
+
+/* ── 앱 카드 ── */
+.lv-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-12)}
+.lv-card{--ac:var(--cz-cyan);--ac2:var(--cz-vio);position:relative;display:block;height:100%;border:1px solid transparent;border-radius:var(--cz-r);text-decoration:none;color:inherit;overflow:hidden;
+  background:linear-gradient(var(--cz-bg-inner),var(--cz-bg-inner)) padding-box,conic-gradient(from var(--a),transparent 55%,var(--ac),var(--ac2),transparent) border-box,linear-gradient(var(--cz-edge),var(--cz-edge)) border-box;
+  box-shadow:0 10px 36px -18px color-mix(in srgb,var(--ac) 55%,transparent);
+  transition:transform .18s,box-shadow .18s,--a .7s ease}
+.lv-card[data-accent="mag"]{--ac:var(--cz-mag);--ac2:var(--cz-vio)}
+.lv-card[data-accent="amb"]{--ac:var(--cz-amb);--ac2:var(--cz-mag)}
+.lv-card[data-accent="vio"]{--ac:var(--cz-vio);--ac2:var(--cz-cyan)}
+.lv-card[data-accent="grn"]{--ac:var(--cz-grn);--ac2:var(--cz-cyan)}
+.lv-card::before{content:'';position:absolute;inset:0;background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--ac) 12%,transparent),transparent 62%);pointer-events:none}
+.lv-card::after{content:'';position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--cz-tx) 8%,transparent),transparent);transition:left .5s;pointer-events:none}
+.lv-card:hover,.lv-card:focus-visible{transform:translateY(-3px);--a:360deg;box-shadow:0 0 34px color-mix(in srgb,var(--ac) 26%,transparent)}
+.lv-card:hover::after{left:130%}
+.lv-in{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--sp-12);row-gap:2px;align-items:center;padding:var(--sp-16)}
+.lv-ic{grid-row:1/3;align-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--cz-rs);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac)}
+.lv-ic svg{width:24px;height:24px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 70%,transparent))}
+.lv-ttl{grid-column:2;font-size:var(--fs-17);font-weight:700;letter-spacing:-.01em;line-height:1.3;overflow-wrap:anywhere}
+.lv-badge{grid-column:3;grid-row:1;display:inline-flex;align-items:center;gap:var(--sp-6);padding:var(--sp-4) 9px;border-radius:var(--cz-pill);border:1px solid color-mix(in srgb,var(--cz-grn) 35%,transparent);background:color-mix(in srgb,var(--cz-grn) 10%,transparent);font-family:var(--cz-mono);font-size:var(--fs-11);font-weight:700;letter-spacing:.08em;color:var(--cz-grn);white-space:nowrap}
+.lv-badge i{width:6px;height:6px;border-radius:50%;background:var(--cz-grn);box-shadow:0 0 8px var(--cz-grn);animation:cz-blink 1.4s infinite}
+.lv-dsc{grid-column:2/4;font-family:var(--cz-font-ko);font-size:var(--fs-13);line-height:1.5;color:var(--cz-tx-dim);word-break:keep-all;overflow-wrap:anywhere}
+.lv-ft{grid-column:1/4;display:flex;align-items:center;gap:var(--sp-8);margin-top:var(--sp-12);padding-top:var(--sp-12);border-top:1px solid var(--cz-line)}
+.lv-chip{padding:3px var(--sp-8);border-radius:6px;border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);background:color-mix(in srgb,var(--ac) 10%,transparent);font-family:var(--cz-mono);font-size:var(--fs-11);font-weight:700;letter-spacing:.1em;color:var(--ac)}
+.lv-pin{font-family:var(--cz-font-ko);font-size:var(--fs-12);color:var(--cz-tx-dim);white-space:nowrap}
+.lv-pin code{font-family:var(--cz-mono);font-size:var(--fs-12);color:var(--cz-tx)}
+.lv-go{margin-left:auto;display:inline-flex;align-items:center;gap:var(--sp-6);font-family:var(--cz-font-ko);font-size:var(--fs-13);font-weight:700;color:var(--ac);white-space:nowrap}
+.lv-go i{font-style:normal;transition:transform .18s}
+.lv-card:hover .lv-go i,.lv-card:focus-visible .lv-go i{transform:translateX(4px)}
+
+/* ── 빈 상태 · 오류 · 불러오는 중 ── */
+.lv-state{--ac:var(--cz-cyan);grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:var(--sp-8);padding:var(--sp-32) var(--sp-20);border:1px dashed color-mix(in srgb,var(--ac) 35%,transparent);border-radius:var(--cz-r);background:var(--cz-bg-card);text-align:center}
+.lv-state[data-kind="error"]{--ac:var(--cz-amb)}
+.lv-state .lv-ic{align-self:center;margin-bottom:var(--sp-4)}
+.lv-state small{font-family:var(--cz-mono);font-size:var(--fs-11);letter-spacing:.2em;color:var(--ac)}
+.lv-state b{font-family:var(--cz-font-ko);font-size:var(--fs-17);font-weight:700}
+.lv-state p{margin:0;max-width:26em;font-family:var(--cz-font-ko);font-size:var(--fs-13);color:var(--cz-tx-dim);word-break:keep-all}
+.lv-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-6);margin-top:var(--sp-12);padding:var(--sp-10) var(--sp-20);border-radius:var(--cz-rs);border:1px solid color-mix(in srgb,var(--cz-cyan) 35%,transparent);background:var(--cz-bg-card);font-family:var(--cz-font-ko);font-size:var(--fs-13);font-weight:700;color:var(--cz-tx);text-decoration:none;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.lv-btn:hover{border-color:var(--cz-cyan);box-shadow:0 0 20px color-mix(in srgb,var(--cz-cyan) 25%,transparent)}
+.lv-skel{height:134px;border-radius:var(--cz-r);border:1px solid var(--cz-line);background:linear-gradient(100deg,var(--cz-bg-card) 30%,color-mix(in srgb,var(--cz-tx) 7%,transparent) 50%,var(--cz-bg-card) 70%);background-size:200% 100%;animation:lv-shim 1.4s linear infinite}
+
+/* ── 바닥 ── */
+.lv-foot{margin:var(--sp-32) 0;padding-top:var(--sp-16);border-top:1px solid var(--cz-line);font-family:var(--cz-font-ko);font-size:var(--fs-13);color:var(--cz-tx-dim);word-break:keep-all}
+.lv-foot a{color:var(--cz-cyan);text-underline-offset:3px}
+
+.lv-logo:focus-visible,.lv-navlink:focus-visible,.lv-card:focus-visible,.lv-btn:focus-visible,.lv-foot a:focus-visible{outline:2px solid var(--cz-cyan);outline-offset:3px}
+
+/* ── 넓은 화면 (컨테이너 720px 이상) ── */
+@container (min-width:720px){
+  .lv-nav,.lv-wrap{--pad:var(--sp-28)}
+  .lv-nav{padding-block:var(--sp-16)}
+  .lv-hero{padding-top:var(--sp-64);text-align:center}
+  .lv-kicker{margin-bottom:var(--sp-20)}
+  .lv-sub{margin:var(--sp-20) auto 0;font-size:var(--fs-17)}
+  .lv-bar{justify-content:center;margin-top:var(--sp-24)}
+  .lv-bar li{font-size:var(--fs-13);padding:var(--sp-6) var(--sp-12)}
+  .lv-label{margin-top:var(--sp-48)}
+  .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-16)}
+  .lv-grid>li:only-child{grid-column:1/-1;justify-self:center;width:min(100%,560px)}
+  .lv-in{padding:var(--sp-24);column-gap:var(--sp-16)}
+  .lv-ic{width:56px;height:56px}
+  .lv-ic svg{width:28px;height:28px}
+  .lv-ttl{font-size:var(--fs-20)}
+  .lv-dsc{font-size:var(--fs-14)}
+  .lv-ft{margin-top:var(--sp-16);padding-top:var(--sp-16)}
+  .lv-state{padding:var(--sp-48) var(--sp-24)}
+  .lv-skel{height:164px}
+  .lv-foot{text-align:center}
+}
+@container (min-width:980px){
+  .lv-grid[data-many]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  .cz-fx .cz-orb,.cz-fx .cz-grid,.lv-dot,.lv-label::before,.lv-badge i,.lv-glow,.lv-skel{animation:none}
+  .lv-card,.lv-card::after,.lv-go i{transition:none}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>hs <span>live</span></h1>
-<p class="sub">품질 기준을 통과해 버전을 고정한 앱만 올라오는 곳이에요.</p>
-<ul id="apps"><li class="mute">불러오는 중…</li></ul>
-<footer>작업 중인 최신 버전은 <a href="https://games.cityzen.kr/">테스트 주소</a>(games · achim 등 *.cityzen.kr)에 있어요.</footer>
-</main>
+<div class="cz-fx" aria-hidden="true">
+  <div class="cz-orbs"><i class="cz-orb o1"></i><i class="cz-orb o2"></i><i class="cz-orb o3"></i></div>
+  <div class="cz-grid"></div>
+  <div class="cz-scan"></div>
+</div>
+
+<div class="lv-page">
+  <header class="lv-nav">
+    <a class="lv-logo" href="./" aria-label="hs live 첫 화면">hs <b>live</b></a>
+    <a class="lv-navlink" href="https://games.cityzen.kr/">테스트 주소 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="lv-wrap">
+    <section class="lv-hero">
+      <p class="lv-kicker" id="kicker" data-state="off"><i class="lv-dot"></i><span id="kicker-text">CONNECTING</span></p>
+      <h1>hs <span class="lv-glow">live</span></h1>
+      <p class="lv-sub">품질 기준을 통과해 버전을 고정한 앱만 올라오는 곳이에요.</p>
+      <ul class="lv-bar" aria-label="올림 기준">
+        <li>사람이 끝까지 확인</li>
+        <li>콘솔 에러 0</li>
+        <li>버전 고정</li>
+      </ul>
+    </section>
+
+    <h2 class="lv-label"><span>Pinned builds</span><b id="num" aria-hidden="true">--</b></h2>
+    <ul id="apps" class="lv-grid" aria-live="polite" aria-busy="true">
+      <li class="lv-skel" aria-hidden="true"></li>
+      <li class="lv-skel" aria-hidden="true"></li>
+    </ul>
+
+    <footer class="lv-foot">작업 중인 최신 버전은 <a href="https://games.cityzen.kr/">테스트 주소</a>(games · achim 등 *.cityzen.kr)에 있어요.</footer>
+  </main>
+</div>
+
+<!-- 아이콘: 직접 그린 고정 SVG (사용자 입력 아님). 스크립트가 복제해서 쓴다. -->
+<template id="ic-fps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></template>
+<template id="ic-achim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M2.5 17h19M5 20.5h14M12 4v3M4.6 9.2l2.1 2.1M19.4 9.2l-2.1 2.1"/></svg></template>
+<template id="ic-app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M10 8.5v7l6-3.5z"/></svg></template>
+<template id="ic-standby"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5v8"/><path d="M7 6.8a8 8 0 1 0 10 0"/></svg></template>
+<template id="ic-error"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></template>
+
 <script>
-(async () => {
+(() => {
+  "use strict";
+  const TEST_URL = "https://games.cityzen.kr/";
+  // 아는 앱의 소개. 목록(apps.json)에 없는 값은 여기서만 온다.
+  const META = {
+    fps:   { title: "Overclock Arena", desc: "네온 아레나에서 버티는 3D FPS · 데스크톱 전용", tag: "GAME", accent: "mag", icon: "ic-fps" },
+    achim: { title: "오늘아침",        desc: "날씨와 뉴스를 한 화면에 보는 아침 브리핑",       tag: "APP",  accent: "amb", icon: "ic-achim" },
+  };
+  const ACCENTS = ["cyan", "vio", "mag", "amb"];
+  const OK_PATH = /^\/[a-z0-9][a-z0-9-]{0,40}\/$/;
+  const OK_SHA = /^[0-9a-f]{7,40}$/;
+
   const ul = document.getElementById("apps");
-  const NAMES = { fps: "Overclock Arena", achim: "오늘아침" };
-  try {
-    const list = await (await fetch("apps.json", { cache: "no-store" })).json();
-    ul.replaceChildren();
-    if (!list.length) { const li = document.createElement("li"); li.className = "mute"; li.textContent = "아직 올라온 앱이 없어요."; ul.append(li); return; }
-    for (const a of list) {
-      const li = document.createElement("li"), link = document.createElement("a");
-      link.className = "app"; link.href = "." + a.path;
-      const t = document.createElement("span"); t.className = "t";
-      const b = document.createElement("b"); b.textContent = NAMES[a.name] || a.title || a.name;
-      const sm = document.createElement("small"); sm.textContent = "고정 버전 " + a.sha.slice(0, 7);
-      t.append(b, sm);
-      const v = document.createElement("span"); v.className = "v"; v.textContent = a.name;
-      link.append(t, v); li.append(link); ul.append(li);
+  const kicker = document.getElementById("kicker");
+  const kickerText = document.getElementById("kicker-text");
+  const num = document.getElementById("num");
+
+  // apps.json 의 값은 남이 쓴 입력으로 본다: textContent 로만 넣고 innerHTML 은 쓰지 않는다.
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const icon = (id) => {
+    const t = document.getElementById(id) || document.getElementById("ic-app");
+    const box = el("span", "lv-ic");
+    box.append(t.content.firstElementChild.cloneNode(true));
+    return box;
+  };
+  const setStatus = (on, text, count) => {
+    kicker.dataset.state = on ? "on" : "off";
+    kickerText.textContent = text;
+    num.textContent = count;
+  };
+
+  function card(a, i) {
+    const m = META[a.name] || {};
+    const title = m.title || a.title || a.name;
+    const link = el("a", "lv-card");
+    link.href = "." + a.path;
+    link.dataset.accent = m.accent || ACCENTS[i % ACCENTS.length];
+    link.setAttribute("aria-label", title + " 열기");
+    const inner = el("span", "lv-in");
+    const badge = el("span", "lv-badge");
+    badge.append(el("i"), "LIVE");
+    inner.append(icon(m.icon || "ic-app"), el("span", "lv-ttl", title), badge);
+    if (m.desc) inner.append(el("span", "lv-dsc", m.desc));
+    const ft = el("span", "lv-ft");
+    ft.append(el("span", "lv-chip", m.tag || "APP"));
+    const sha = String(a.sha || "");
+    if (OK_SHA.test(sha)) {
+      const pin = el("span", "lv-pin", "고정 버전 ");
+      pin.append(el("code", "", sha.slice(0, 7)));
+      ft.append(pin);
     }
-  } catch (e) { ul.textContent = "목록을 불러오지 못했어요."; }
+    const go = el("span", "lv-go", "열기 ");
+    go.append(el("i", "", "→"));
+    ft.append(go);
+    inner.append(ft);
+    link.append(inner);
+    const li = el("li");
+    li.append(link);
+    return li;
+  }
+
+  function state(kind) {
+    const li = el("li", "lv-state");
+    li.dataset.kind = kind;
+    if (kind === "empty") {
+      const btn = el("a", "lv-btn", "테스트 주소 보기");
+      btn.href = TEST_URL;
+      li.append(icon("ic-standby"), el("small", "", "STANDBY"), el("b", "", "아직 올라온 앱이 없어요."),
+        el("p", "", "기준을 통과한 앱이 생기면 여기에 켜져요."), btn);
+    } else {
+      const btn = el("button", "lv-btn", "다시 시도");
+      btn.type = "button";
+      btn.addEventListener("click", load);
+      li.append(icon("ic-error"), el("small", "", "NO SIGNAL"), el("b", "", "목록을 불러오지 못했어요."),
+        el("p", "", "잠시 뒤에 다시 시도해 주세요."), btn);
+    }
+    return li;
+  }
+
+  async function load() {
+    ul.setAttribute("aria-busy", "true");
+    try {
+      const res = await fetch("apps.json", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const raw = await res.json();
+      const list = (Array.isArray(raw) ? raw : []).filter(
+        (a) => a && typeof a.name === "string" && typeof a.path === "string" && OK_PATH.test(a.path));
+      ul.replaceChildren();
+      delete ul.dataset.many;
+      if (!list.length) {
+        ul.append(state("empty"));
+        setStatus(false, "STANDBY · 0 APPS", "00");
+      } else {
+        if (list.length >= 3) ul.dataset.many = "";
+        list.forEach((a, i) => ul.append(card(a, i)));
+        setStatus(true, "ON AIR · " + list.length + (list.length === 1 ? " APP" : " APPS"), String(list.length).padStart(2, "0"));
+      }
+    } catch (e) {
+      ul.replaceChildren(state("error"));
+      delete ul.dataset.many;
+      setStatus(false, "NO SIGNAL", "--");
+    } finally {
+      ul.setAttribute("aria-busy", "false");
+    }
+  }
+  load();
 })();
 </script>
 </body>
