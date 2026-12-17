@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import ProductCard from './ProductCard';
 import ComparisonTable from './ComparisonTable';
 import { AlertMark } from './Marks';
+import { api } from '@/lib/base';
 import { readNdjson } from '@/lib/util/ndjson';
 import type { Recommendation } from '@/lib/types';
 
@@ -61,7 +62,7 @@ export default function Chat() {
   useEffect(() => {
     turnKeyRef.current = loadTurnKey();
     let aborted = false;
-    fetch(`/api/chat?turnKey=${encodeURIComponent(turnKeyRef.current)}`)
+    api(`/api/chat?turnKey=${encodeURIComponent(turnKeyRef.current)}`)
       .then((r) => r.json())
       .then((data) => {
         if (aborted) return;
@@ -100,7 +101,7 @@ export default function Chat() {
     setLoading(true);
     setStage('understanding');
     try {
-      const res = await fetch('/api/chat', {
+      const res = await api('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ turnKey: turnKeyRef.current, utterance: u }),

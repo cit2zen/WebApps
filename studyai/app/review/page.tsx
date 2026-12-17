@@ -1,16 +1,16 @@
 // app/review/page.tsx
 'use client'
 import { useState, useEffect } from 'react'
+import { api, withBase } from '@/lib/base'
 import type { SRSCard } from '@/lib/types'
 import styles from './page.module.css'
-import Link from 'next/link'
 
 function ReviewBar({ children }: { children?: React.ReactNode }) {
   return (
     <header className="pol-appbar">
       <a className="pol-brand" href="https://cityzen.kr">hs</a>
       <span className="pol-appbar-sep" aria-hidden="true" />
-      <Link href="/" className={`pol-appbar-title ${styles.appLink}`}>StudyAI</Link>
+      <a href={withBase("/")} className={`pol-appbar-title ${styles.appLink}`}>StudyAI</a>
       <span className="pol-badge">복습</span>
       <div className="pol-appbar-end">{children}</div>
     </header>
@@ -24,7 +24,7 @@ export default function ReviewPage() {
   const [done, setDone]       = useState(false)
 
   useEffect(() => {
-    fetch('/api/review/cards').then(r => r.json()).then((c: SRSCard[]) => {
+    api('/api/review/cards').then(r => r.json()).then((c: SRSCard[]) => {
       setCards(c)
       if (c.length === 0) setDone(true)
     })
@@ -32,7 +32,7 @@ export default function ReviewPage() {
 
   async function rate(rating: 1 | 2 | 3 | 4) {
     const card = cards[current]
-    await fetch('/api/review/submit', {
+    await api('/api/review/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ card_id: card.id, rating }),
@@ -51,7 +51,7 @@ export default function ReviewPage() {
       <main className={styles.center}>
         <div className={styles.note}>
           <div className={styles.doneMsg}>✅ 오늘의 복습 완료!</div>
-          <Link href="/" className="pol-btn-primary">← 학습으로 돌아가기</Link>
+          <a href={withBase("/")} className="pol-btn-primary">← 학습으로 돌아가기</a>
         </div>
       </main>
     </div>
@@ -63,7 +63,7 @@ export default function ReviewPage() {
       <main className={styles.center}>
         <div className={styles.note}>
           <p className={styles.muted}>복습할 카드가 없습니다.</p>
-          <Link href="/" className="pol-btn-ghost">← 돌아가기</Link>
+          <a href={withBase("/")} className="pol-btn-ghost">← 돌아가기</a>
         </div>
       </main>
     </div>

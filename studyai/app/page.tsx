@@ -1,6 +1,7 @@
 // app/page.tsx
 'use client'
 import { useState, useEffect, useRef } from 'react'
+import { api } from '@/lib/base'
 import type { Session, NodeRow, StructuredResponse, TreeNode } from '@/lib/types'
 import SessionSidebar from '@/components/SessionSidebar'
 import ResponseBlock  from '@/components/ResponseBlock'
@@ -24,7 +25,7 @@ export default function Home() {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetch('/api/sessions').then(r => r.json()).then((s: Session[]) => {
+    api('/api/sessions').then(r => r.json()).then((s: Session[]) => {
       setSessions(s)
       if (s.length > 0) loadSession(s[0])
     })
@@ -32,15 +33,15 @@ export default function Home() {
 
   async function loadSession(s: Session) {
     setActiveSession(s)
-    const nodeData = await fetch(`/api/sessions/${s.id}/nodes`).then(r => r.json()) as NodeRow[]
-    const treeData = await fetch(`/api/session/${s.id}/tree`).then(r => r.json()) as TreeNode[]
+    const nodeData = await api(`/api/sessions/${s.id}/nodes`).then(r => r.json()) as NodeRow[]
+    const treeData = await api(`/api/session/${s.id}/tree`).then(r => r.json()) as TreeNode[]
     setNodes(nodeData)
     setTree(treeData)
     setFocusedNodeId(null)
   }
 
   async function createSession(title: string) {
-    const s = await fetch('/api/session', {
+    const s = await api('/api/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title }),
@@ -63,7 +64,7 @@ export default function Home() {
     try {
       const lastMainNode = nodes.filter(n => !n.thread_id).slice(-1)[0]
 
-      const r = await fetch('/api/ask', {
+      const r = await api('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

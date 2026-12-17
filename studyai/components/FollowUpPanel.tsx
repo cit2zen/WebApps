@@ -1,6 +1,7 @@
 // components/FollowUpPanel.tsx
 'use client'
 import { useState, useRef, useEffect } from 'react'
+import { api } from '@/lib/base'
 import type { Thread } from '@/lib/types'
 import styles from './FollowUpPanel.module.css'
 
@@ -45,7 +46,7 @@ export default function FollowUpPanel({ activeNodeId, activeThreadLabel, session
     try {
       let tid = threadId
       if (!tid) {
-        const r = await fetch('/api/thread', {
+        const r = await api('/api/thread', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ parent_node_id: activeNodeId, label: activeThreadLabel }),
@@ -55,7 +56,7 @@ export default function FollowUpPanel({ activeNodeId, activeThreadLabel, session
         setThreadId(tid)
       }
 
-      const r = await fetch('/api/ask', {
+      const r = await api('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,6 +1,7 @@
 // components/ThreadBadge.tsx
 'use client'
 import { useEffect, useState } from 'react'
+import { api } from '@/lib/base'
 import type { Thread } from '@/lib/types'
 import styles from './ThreadBadge.module.css'
 
@@ -15,7 +16,7 @@ export default function ThreadBadge({ nodeId, blockLabel, onOpenThread }: Props)
   const [open, setOpen]       = useState(false)
 
   useEffect(() => {
-    fetch(`/api/threads-by-node?node_id=${nodeId}`)
+    api(`/api/threads-by-node?node_id=${nodeId}`)
       .then(r => r.json())
       .then(setThreads)
       .catch(() => {})
