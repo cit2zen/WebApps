@@ -6,7 +6,7 @@ server {
 
     # 딥러닝 노트는 독립 서비스(deeplearning.cityzen.kr)로 일원화(2026-09-27) — 옛 경로는 영구 이동
     location ^~ /deeplearning/ {
-        rewrite ^/deeplearning/(.*)$ https://deeplearning.cityzen.kr/$1 permanent;
+        rewrite ^/deeplearning/(.*)$ https://test.cityzen.kr/deeplearning/$1 permanent;
     }
 
     location / {
@@ -31,5 +31,15 @@ server {
         add_header Content-Encoding br;
         add_header Cache-Control "no-cache";
         types { } default_type application/wasm;
+    }
+
+    # 게임은 test.cityzen.kr/<게임>/ 으로 옮겼다(2026-12-17). 옛 주소 games.cityzen.kr/<게임>/ 은 301.
+    # subway의 .br 위치(위)가 먼저 맞아야 하므로 정규식 위치 중 맨 끝에 둔다.
+    location ~ ^/(reaction-duel|fps|hanbut|doltap|bunri|subway|pacman|tetris|apple-game|yaong|doom-shooter|aurora-hands)(/|$) {
+        if ($host = games.cityzen.kr) {
+            return 301 https://test.cityzen.kr$request_uri;
+        }
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ =404;
     }
 }
