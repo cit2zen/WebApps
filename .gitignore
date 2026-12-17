@@ -35,6 +35,7 @@
 !/voice-planner
 !/doltap
 !/bunri
+!/live
 # 정적 앱(apps/<이름>/) — 앱마다 이 파일을 고치지 않는다
 !/apps
 
