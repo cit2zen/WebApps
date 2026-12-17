@@ -2,7 +2,7 @@
 // DOM에 접근하지 않는다(Node 테스트가 그대로 import). URL은 숫자만으로 조립한다(§6 보안 규칙).
 import S from './strings.js';
 
-export const SHARE_URL = 'https://games.cityzen.kr/doltap/';
+export const SHARE_URL = 'https://test.cityzen.kr/doltap/';
 const EMO = { P: '🟨', S: '🟫', X: '💥', E: '⬜' };
 const sub = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 

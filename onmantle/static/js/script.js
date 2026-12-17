@@ -1,4 +1,4 @@
-const API_URL = ""; // same-origin: Flask가 정적+API 함께 서빙
+const API_URL = "."; // 상대 경로: /onmantle/ 와 루트 / 모두 동작 (Flask가 정적+API 함께 서빙)
 
 let puzzleNumber = null;
 let nextChangeAt = null;
@@ -347,7 +347,7 @@ function shareResult() {
     const hintCount = Object.keys(hintsUsed).length;
     let text = `온맨틀 #${puzzleNumber} — ${guesses.length}번 만에 맞춤!`;
     if (hintCount > 0) text += ` (힌트 ${hintCount}회 사용)`;
-    text += "\nhttps://onmantle.cityzen.kr";
+    text += "\nhttps://test.cityzen.kr/onmantle/";
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
             .then(() => showInfo("결과가 클립보드에 복사되었습니다!"))

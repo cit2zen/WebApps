@@ -5,7 +5,7 @@ import { fmt, setText } from './strings.js';
 const TOAST_MS = 2000;
 let toastLeft = 0;
 
-/** 공유 텍스트: '한붓 팩 {k} {score}/30 ★ https://games.cityzen.kr/hanbut/' */
+/** 공유 텍스트: '한붓 팩 {k} {score}/30 ★ https://test.cityzen.kr/hanbut/' */
 export function shareText(k, score) { return fmt('shareText', { k, score }); }
 
 /** → 'shared' | 'copied' | 'failed'. env는 테스트 주입용({ navigator }). */

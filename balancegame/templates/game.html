@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}게임{% endblock %}
-{% block appbar_end %}<a href="/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
+{% block appbar_end %}<a href="{{ request.script_root }}/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
 {% block body %}
 <main class="game-wrap">
   <h1 class="pol-eyebrow game-kicker">⚖ 밸런스 게임</h1>
@@ -15,6 +15,6 @@
 
   <div id="loading" class="loading-msg" role="status">불러오는 중...</div>
 </main>
-<script src="/static/utils.js?v=1"></script>
-<script src="/static/game.js?v=4"></script>
+<script src="{{ request.script_root }}/static/utils.js?v=1"></script>
+<script src="{{ request.script_root }}/static/game.js?v=4"></script>
 {% endblock %}

@@ -39,7 +39,7 @@ export const STR = Object.freeze({
   nextLobby: '탭하여 로비로',
   share: '공유',
   shareAria: '팩 {k} 공유',
-  shareText: '한붓 팩 {k} {score}/30 ★ https://games.cityzen.kr/hanbut/',
+  shareText: '한붓 팩 {k} {score}/30 ★ https://test.cityzen.kr/hanbut/',
   copied: '복사됨',
   shareFail: '공유할 수 없어요',
 });
