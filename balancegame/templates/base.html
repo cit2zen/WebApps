@@ -8,11 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,100..400&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500&family=Space+Mono&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/design-tokens.css?v=1">
-  <link rel="stylesheet" href="/static/typography.css?v=1">
-  <link rel="stylesheet" href="/static/polaroid.css?v=1">
-  <link rel="stylesheet" href="/static/pol-ui.css?v=1">
-  <link rel="stylesheet" href="/static/style.css?v=10">
+  <script>window.BASE = {{ request.script_root|tojson }};</script>
+  <link rel="stylesheet" href="{{ request.script_root }}/static/design-tokens.css?v=1">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/typography.css?v=1">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/polaroid.css?v=1">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/pol-ui.css?v=1">
+  <link rel="stylesheet" href="{{ request.script_root }}/static/style.css?v=10">
   {% block head %}{% endblock %}
 </head>
 <body class="pol-body">

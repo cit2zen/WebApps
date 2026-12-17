@@ -97,7 +97,7 @@ async function onChoose(winner) {
 }
 
 async function recordWin(id) {
-  await fetch(`/api/win/${id}`, {
+  await fetch(u(`/api/win/${id}`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ set_id: currentSetId })
@@ -106,18 +106,18 @@ async function recordWin(id) {
 
 function goToResult(winner) {
   sessionStorage.setItem('winner', JSON.stringify(winner));
-  location.href = '/result';
+  location.href = u('/result');
 }
 
 async function init() {
   const setId = sessionStorage.getItem('selectedSetId');
   const bracketSize = parseInt(sessionStorage.getItem('bracketSize') || '16');
 
-  if (!setId) { location.href = '/'; return; }
+  if (!setId) { location.href = u('/'); return; }
   currentSetId = parseInt(setId);
 
-  const res = await fetch(`/api/sets/${setId}`);
-  if (!res.ok) { location.href = '/'; return; }
+  const res = await fetch(u(`/api/sets/${setId}`));
+  if (!res.ok) { location.href = u('/'); return; }
   const setData = await res.json();
 
   const qEl = document.getElementById('game-question');

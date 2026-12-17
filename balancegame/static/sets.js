@@ -21,7 +21,7 @@ function setChecked(ids) {
 
 async function loadCheckboxes() {
   const keep = getSelectedIds(); // 재로드 시 기존 선택 보존
-  const res = await fetch('/api/items');
+  const res = await fetch(u('/api/items'));
   const items = await res.json();
   itemCbWrap.innerHTML = '';
 
@@ -30,7 +30,7 @@ async function loadCheckboxes() {
     p.className = 'empty-msg';
     p.textContent = '항목이 없어요. ';
     const a = document.createElement('a');
-    a.href = '/';
+    a.href = u('/');
     a.textContent = '항목 관리에서 먼저 추가해주세요.';
     a.className = 'link-gold';
     a.addEventListener('click', e => {
@@ -110,7 +110,7 @@ function renderSetGroup(set) {
   editBtn.className = 'sset-btn sset-btn-edit';
   editBtn.textContent = '수정';
   editBtn.addEventListener('click', async () => {
-    const r = await fetch(`/api/sets/${set.id}`);
+    const r = await fetch(u(`/api/sets/${set.id}`));
     const s = await r.json();
     inpQuestion.value = s.question;
     await loadCheckboxes();
@@ -126,7 +126,7 @@ function renderSetGroup(set) {
   delBtn.addEventListener('click', async () => {
     if (!confirm('셋을 삭제할까요?')) return;
     delBtn.disabled = true;
-    const res = await fetch(`/api/sets/${set.id}`, { method: 'DELETE' });
+    const res = await fetch(u(`/api/sets/${set.id}`), { method: 'DELETE' });
     if (res.ok) {
       if (editingSetId === parseInt(set.id)) resetForm();
       wrap.remove();
@@ -144,7 +144,7 @@ function renderSetGroup(set) {
 }
 
 async function loadSets() {
-  const res = await fetch('/api/sets');
+  const res = await fetch(u('/api/sets'));
   const sets = await res.json();
   setsCascade.innerHTML = '';
   if (!sets.length) {
@@ -161,7 +161,7 @@ btnSaveSet.addEventListener('click', async () => {
   if (!question) { showMsg(setStatus, '질문을 입력해주세요.'); return; }
   if (item_ids.length < 2) { showMsg(setStatus, '항목을 2개 이상 선택해주세요.'); return; }
 
-  const url    = editingSetId ? `/api/sets/${editingSetId}` : '/api/sets';
+  const url    = editingSetId ? u(`/api/sets/${editingSetId}`) : u('/api/sets');
   const method = editingSetId ? 'PUT' : 'POST';
   const wasEditing = editingSetId;
 

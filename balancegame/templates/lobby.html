@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}셋 선택{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/lobby.css?v=1">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ request.script_root }}/static/lobby.css?v=1">{% endblock %}
 {% block appbar_end %}<a href="{{ cross_url }}" class="pol-btn-ghost pol-btn-sm appbar-link">{{ cross_label }}</a>
-<a href="/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
+<a href="{{ request.script_root }}/logout" class="pol-btn-ghost pol-btn-sm appbar-link">로그아웃</a>{% endblock %}
 {% block body %}
 <main class="lobby-wrap">
   <header class="page-head">
@@ -24,7 +24,7 @@
   </div>
 </div>
 
-<script src="/static/utils.js?v=1"></script>
+<script src="{{ request.script_root }}/static/utils.js?v=1"></script>
 <script>
 const SIZES = [2, 4, 8, 16, 32];
 let selectedSet = null;
@@ -50,7 +50,7 @@ function openSizePicker(s) {
       btn.addEventListener('click', () => {
         sessionStorage.setItem('selectedSetId', selectedSet.id);
         sessionStorage.setItem('bracketSize', size);
-        location.href = '/game';
+        location.href = u('/game');
       });
       container.appendChild(btn);
     });
@@ -72,7 +72,7 @@ document.getElementById('size-overlay').addEventListener('click', e => {
 });
 
 async function loadSets() {
-  const res = await fetch('/api/sets');
+  const res = await fetch(u('/api/sets'));
   const sets = await res.json();
   const grid = document.getElementById('sets-grid');
   if (!sets.length) {
@@ -98,7 +98,7 @@ async function loadSets() {
     const front = document.createElement('div');
     front.className = 'lset-card';
     const photo = s.cover_image
-      ? `<div class="lset-photo"><img src="/uploads/${esc(s.cover_image)}" alt=""></div>`
+      ? `<div class="lset-photo"><img src="${u('/uploads/')}${esc(s.cover_image)}" alt=""></div>`
       : `<div class="lset-photo cover-${s.id % COVER_COUNT}">
            <span class="lset-initial">${esc(s.question.trim().slice(0, 2))}</span>
          </div>`;
