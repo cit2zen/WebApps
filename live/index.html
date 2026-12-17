@@ -54,7 +54,7 @@ a{color:inherit}
 .lv-logo b{background:linear-gradient(90deg,var(--cz-cyan),var(--cz-vio));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lv-navlink{margin-left:auto;font-family:var(--cz-font-ko);font-size:var(--fs-13);color:var(--cz-tx-dim);text-decoration:none;padding:var(--sp-8) var(--sp-12);border-radius:var(--sp-8);transition:color .15s,background .15s}
 .lv-navlink:hover{color:var(--cz-tx);background:color-mix(in srgb,var(--cz-tx) 6%,transparent)}
-.lv-wrap{flex:1;padding:0 var(--pad)}
+.lv-wrap{flex:1;padding:0 var(--pad) var(--sp-48)}
 
 /* ── hero ── */
 .lv-hero{padding:var(--sp-32) 0 0}
@@ -64,10 +64,9 @@ a{color:inherit}
 .lv-kicker[data-state="off"] .lv-dot{background:var(--cz-amb);box-shadow:0 0 8px var(--cz-amb);animation:none}
 .lv-hero h1{margin:0;font-size:clamp(3.25rem,15cqw,5.5rem);font-weight:900;letter-spacing:-.04em;line-height:.95}
 .lv-glow{background:linear-gradient(90deg,var(--cz-cyan),var(--cz-vio),var(--cz-mag),var(--cz-cyan));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cz-hue 6s linear infinite;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--cz-vio) 34%,transparent))}
-.lv-sub{margin:var(--sp-16) 0 0;max-width:30em;font-family:var(--cz-font-ko);font-size:var(--fs-15);line-height:1.6;color:var(--cz-tx-dim);word-break:keep-all}
-.lv-bar{list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-8);margin:var(--sp-20) 0 0;padding:0}
-.lv-bar li{display:inline-flex;align-items:center;gap:var(--sp-6);padding:var(--sp-4) var(--sp-10);border:1px solid var(--cz-line);border-radius:var(--cz-pill);background:var(--cz-bg-card);font-family:var(--cz-font-ko);font-size:var(--fs-12);color:var(--cz-tx-dim);white-space:nowrap}
-.lv-bar li::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cz-grn);box-shadow:0 0 6px var(--cz-grn)}
+.lv-bar{display:flex;flex-wrap:wrap;gap:var(--sp-8);margin:var(--sp-20) 0 0;padding:0}
+.lv-bar span{display:inline-flex;align-items:center;gap:var(--sp-6);padding:var(--sp-4) var(--sp-10);border:1px solid var(--cz-line);border-radius:var(--cz-pill);background:var(--cz-bg-card);font-family:var(--cz-font);font-size:var(--fs-12);color:var(--cz-tx-dim);white-space:nowrap}
+.lv-bar span::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cz-grn);box-shadow:0 0 6px var(--cz-grn)}
 
 /* ── 구역 라벨 ── */
 .lv-label{display:flex;align-items:center;gap:var(--sp-12);margin:var(--sp-32) 0 var(--sp-12);font-family:var(--cz-mono);font-size:var(--fs-11);font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--cz-tx-dim)}
@@ -116,10 +115,8 @@ a{color:inherit}
 .lv-skel{height:134px;border-radius:var(--cz-r);border:1px solid var(--cz-line);background:linear-gradient(100deg,var(--cz-bg-card) 30%,color-mix(in srgb,var(--cz-tx) 7%,transparent) 50%,var(--cz-bg-card) 70%);background-size:200% 100%;animation:lv-shim 1.4s linear infinite}
 
 /* ── 바닥 ── */
-.lv-foot{margin:var(--sp-32) 0;padding-top:var(--sp-16);border-top:1px solid var(--cz-line);font-family:var(--cz-font-ko);font-size:var(--fs-13);color:var(--cz-tx-dim);word-break:keep-all}
-.lv-foot a{color:var(--cz-cyan);text-underline-offset:3px}
 
-.lv-logo:focus-visible,.lv-navlink:focus-visible,.lv-card:focus-visible,.lv-btn:focus-visible,.lv-foot a:focus-visible{outline:2px solid var(--cz-cyan);outline-offset:3px}
+.lv-logo:focus-visible,.lv-navlink:focus-visible,.lv-card:focus-visible,.lv-btn:focus-visible{outline:2px solid var(--cz-cyan);outline-offset:3px}
 
 /* ── 넓은 화면 (컨테이너 720px 이상) ── */
 @container (min-width:720px){
@@ -127,9 +124,8 @@ a{color:inherit}
   .lv-nav{padding-block:var(--sp-16)}
   .lv-hero{padding-top:var(--sp-64);text-align:center}
   .lv-kicker{margin-bottom:var(--sp-20)}
-  .lv-sub{margin:var(--sp-20) auto 0;font-size:var(--fs-17)}
   .lv-bar{justify-content:center;margin-top:var(--sp-24)}
-  .lv-bar li{font-size:var(--fs-13);padding:var(--sp-6) var(--sp-12)}
+  .lv-bar span{font-size:var(--fs-13);padding:var(--sp-6) var(--sp-12)}
   .lv-label{margin-top:var(--sp-48)}
   .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-16)}
   .lv-grid>li:only-child{grid-column:1/-1;justify-self:center;width:min(100%,560px)}
@@ -141,7 +137,6 @@ a{color:inherit}
   .lv-ft{margin-top:var(--sp-16);padding-top:var(--sp-16)}
   .lv-state{padding:var(--sp-48) var(--sp-24)}
   .lv-skel{height:164px}
-  .lv-foot{text-align:center}
 }
 @container (min-width:980px){
   .lv-grid[data-many]{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -169,12 +164,7 @@ a{color:inherit}
     <section class="lv-hero">
       <p class="lv-kicker" id="kicker" data-state="off"><i class="lv-dot"></i><span id="kicker-text">CONNECTING</span></p>
       <h1>hs <span class="lv-glow">live</span></h1>
-      <p class="lv-sub">품질 기준을 통과해 버전을 고정한 앱만 올라오는 곳이에요.</p>
-      <ul class="lv-bar" aria-label="올림 기준">
-        <li>사람이 끝까지 확인</li>
-        <li>콘솔 에러 0</li>
-        <li>버전 고정</li>
-      </ul>
+      <p class="lv-bar"><span>Verified apps</span></p>
     </section>
 
     <h2 class="lv-label"><span>Pinned builds</span><b id="num" aria-hidden="true">--</b></h2>
@@ -183,7 +173,6 @@ a{color:inherit}
       <li class="lv-skel" aria-hidden="true"></li>
     </ul>
 
-    <footer class="lv-foot">작업 중인 최신 버전은 <a href="https://games.cityzen.kr/">테스트 주소</a>(games · achim 등 *.cityzen.kr)에 있어요.</footer>
   </main>
 </div>
 
