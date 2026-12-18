@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#06060b">
-<title>hs live — 배포된 앱</title>
+<title>hs live — 앱과 3D 모델</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,6 +145,28 @@ a{color:inherit}
   .cz-fx .cz-orb,.cz-fx .cz-grid,.lv-dot,.lv-label::before,.lv-badge i,.lv-glow,.lv-skel{animation:none}
   .lv-card,.lv-card::after,.lv-go i{transition:none}
 }
+
+/* 고정 웹 뷰어. 홈에서는 표지 이미지만 불러온다. */
+.lv-jump{margin-left:auto;display:inline-flex;align-items:center;gap:var(--sp-6);color:var(--cz-cyan);font-size:var(--fs-13);font-weight:700}
+.lv-jump+.lv-navlink{margin-left:0}
+.lv-jump svg{width:18px;height:18px}
+.lv-heading{font-family:var(--cz-font-ko);font-size:var(--fs-17);font-weight:700;letter-spacing:-.02em;color:var(--cz-tx)}
+.lv-heading b{font:700 var(--fs-13) var(--cz-mono)}
+#models{scroll-margin-top:var(--sp-20)}
+#models:target .lv-heading{color:var(--cz-cyan)}
+.lv-model{display:flex;flex-direction:column}
+.lv-preview{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--cz-edge)}
+.lv-model .lv-in{flex:1;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;align-items:start;row-gap:var(--sp-8);padding:var(--sp-20)}
+.lv-model .lv-ttl{grid-column:1}
+.lv-model .lv-badge{grid-column:2;align-self:center}
+.lv-model .lv-dsc,.lv-model .lv-ft{grid-column:1/-1}
+.lv-model .lv-ft{margin-top:var(--sp-8)}
+.lv-model .lv-chip{font-family:var(--cz-font-ko);letter-spacing:0}
+@container (max-width:430px){
+  .lv-nav{gap:var(--sp-4)}
+  .lv-navlink{padding-inline:var(--sp-8)}
+  .lv-model .lv-in{padding:var(--sp-16)}
+}
 </style>
 </head>
 <body>
@@ -157,6 +179,7 @@ a{color:inherit}
 <div class="lv-page">
   <header class="lv-nav">
     <a class="lv-logo" href="./" aria-label="hs live 첫 화면">hs <b>live</b></a>
+    <a class="lv-navlink lv-jump" href="#models"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12m9-5-9 5-9-5m4.5-2.5 9 5"/></svg>3D 모델</a>
     <a class="lv-navlink" href="https://test.cityzen.kr/">테스트 주소 <span aria-hidden="true">↗</span></a>
   </header>
 
@@ -167,12 +190,50 @@ a{color:inherit}
       <p class="lv-bar"><span>Verified apps</span></p>
     </section>
 
-    <h2 class="lv-label"><span>Pinned builds</span><b id="num" aria-hidden="true">--</b></h2>
+    <h2 class="lv-label lv-heading"><span>앱 · 게임</span><b id="num" aria-hidden="true">--</b></h2>
     <ul id="apps" class="lv-grid" aria-live="polite" aria-busy="true">
       <li class="lv-skel" aria-hidden="true"></li>
       <li class="lv-skel" aria-hidden="true"></li>
     </ul>
 
+    <section id="models" aria-labelledby="models-title">
+      <h2 class="lv-label lv-heading" id="models-title"><span>3D 모델</span><b aria-hidden="true">03</b></h2>
+      <ul class="lv-grid" data-many>
+        <li>
+          <a class="lv-card lv-model" data-accent="cyan" href="/models/ice-king/" aria-label="얼음대왕 열기">
+            <img class="lv-preview" src="/models/ice-king/cover.webp" width="800" height="450" alt="" decoding="async">
+            <span class="lv-in">
+              <span class="lv-ttl">얼음대왕</span>
+              <span class="lv-badge"><i></i>LIVE</span>
+              <span class="lv-dsc">왕관 충전부터 얼음 발사까지, 일곱 가지 동작과 표정을 살펴보세요.</span>
+              <span class="lv-ft"><span class="lv-chip">애니메이션</span><span class="lv-pin" title="SHA-256 54a3ac44c9ee"><code>v1.0</code></span><span class="lv-go">열기 <i aria-hidden="true">→</i></span></span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="lv-card lv-model" data-accent="amb" href="/models/hoi-walk/" aria-label="호이의 산책 열기">
+            <img class="lv-preview" src="/models/hoi-walk/cover.webp" width="800" height="450" alt="" decoding="async">
+            <span class="lv-in">
+              <span class="lv-ttl">호이의 산책</span>
+              <span class="lv-badge"><i></i>LIVE</span>
+              <span class="lv-dsc">호이와 함께 걷고 달리며 방향과 속도를 직접 조절해 보세요.</span>
+              <span class="lv-ft"><span class="lv-chip">캐릭터</span><span class="lv-pin" title="SHA-256 62388c224b1c"><code>v1.0</code></span><span class="lv-go">열기 <i aria-hidden="true">→</i></span></span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a class="lv-card lv-model" data-accent="vio" href="/models/polygon-compare/" aria-label="폴리곤 비교 열기">
+            <img class="lv-preview" src="/models/polygon-compare/cover.webp" width="800" height="450" alt="" decoding="async">
+            <span class="lv-in">
+              <span class="lv-ttl">폴리곤 비교</span>
+              <span class="lv-badge"><i></i>LIVE</span>
+              <span class="lv-dsc">호이의 원본과 두 단계의 로우폴리를 같은 각도에서 비교해 보세요.</span>
+              <span class="lv-ft"><span class="lv-chip">모델 비교</span><span class="lv-pin" title="SHA-256 3b84d6f0b4a0"><code>v1.0</code></span><span class="lv-go">열기 <i aria-hidden="true">→</i></span></span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </section>
   </main>
 </div>
 

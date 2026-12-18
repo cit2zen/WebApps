@@ -1,10 +1,14 @@
 # live.cityzen.kr — 배포(live) 게이트웨이: 허브 + 고정한 커밋의 정적 앱. 테스트(games)와 별개 이미지.
-# LIVE_PINS(빌드 인자, Coolify 환경 변수)에 적힌 커밋의 앱만 들어간다 — test.cityzen.kr 화면에서 바꾼다.
+# 앱과 게임은 LIVE_PINS로 관리하고, 3D 모델은 공개 배포본의 SHA-256을 고정한다.
 FROM alpine:3.20 AS pins
 RUN apk add --no-cache curl jq tar
 ARG LIVE_PINS=""
 COPY fetch_pins.sh /fetch_pins.sh
 RUN LIVE_PINS="$LIVE_PINS" OUT=/out sh /fetch_pins.sh
+
+COPY models/ /out/models/
+COPY models.sha256 /models.sha256
+RUN cd /out/models && sha256sum -c /models.sha256
 
 FROM nginx:alpine
 COPY default.conf.template /etc/nginx/templates/default.conf.template
