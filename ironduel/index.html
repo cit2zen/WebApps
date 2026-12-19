@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRON DUEL — 1대1 아레나 FPS (Windows)</title>
+<meta name="description" content="언리얼 엔진 5로 만든 라운드제 1대1 아레나 FPS. 5개 맵, 봇 래더, 구매 단계, 킬캠, 게임패드. Windows PC 무료 다운로드.">
+<meta property="og:title" content="IRON DUEL — 1대1 아레나 FPS">
+<meta property="og:description" content="5개 맵 · 봇 래더 · 구매 단계 · 킬캠. Windows PC 무료 다운로드.">
+<meta property="og:image" content="img/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%2307090d%27/%3E%3Cpath d=%27M5 6h6v20H5zM15 6h12v5h-6v3h6v5h-6v7h-6z%27 fill=%27%23ff7a1a%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#07090d; --panel:#0e1219; --panel2:#141a24; --line:#1f2836;
+  --text:#e8edf4; --dim:#8e9aae;
+  --orange:#ff7a1a; --cyan:#27c8f2;
+  --display:"Barlow Condensed","Pretendard Variable",Pretendard,sans-serif;
+  --body:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{font:400 16px/1.65 var(--body);color:var(--text);background:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;line-height:1}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:20;background:linear-gradient(#07090dee,#07090d00);}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:800 26px/1 var(--display);letter-spacing:.06em;text-decoration:none}
+.logo b{color:var(--orange);font-weight:800}
+.bar nav{display:flex;gap:22px;font-size:14px;color:var(--dim)}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{color:var(--text)}
+
+/* hero */
+.hero{position:relative;min-height:min(92vh,760px);display:flex;align-items:flex-end;padding:120px 0 56px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:url(img/hero.jpg) center/cover no-repeat;transform:scale(1.02)}
+.hero::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,#07090df2 0%,#07090db8 38%,#07090d40 70%,#07090d00 100%),
+  linear-gradient(0deg,#07090d 0%,#07090d00 38%)}
+.hero .wrap{position:relative;z-index:1}
+.kicker{display:inline-flex;gap:10px;align-items:center;font:600 15px/1 var(--display);letter-spacing:.2em;color:var(--orange);text-transform:uppercase}
+.kicker i{width:34px;height:2px;background:var(--orange);display:block}
+.hero h1{font-size:clamp(68px,13vw,168px);font-weight:800;letter-spacing:.03em;margin:14px 0 8px}
+.hero h1 span{color:var(--orange)}
+.hero p.lead{max-width:30em;font-size:clamp(17px,2.2vw,20px);color:#cdd6e3}
+.cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;gap:12px;align-items:center;padding:16px 28px;background:var(--orange);color:#140a02;text-decoration:none;font:700 22px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;border:0;cursor:pointer;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:transform .15s,background .15s}
+.btn:hover{background:#ff8f3c;transform:translateY(-2px)}
+.btn small{font:500 13px/1 var(--body);letter-spacing:0;text-transform:none;opacity:.75}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 2px #ffffff40;clip-path:none}
+.btn.ghost:hover{background:#ffffff14}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{padding:5px 12px;border:1px solid #ffffff2e;border-radius:2px;font:600 13px/1.4 var(--display);letter-spacing:.14em;color:#c3cddc;text-transform:uppercase}
+.chip.hot{border-color:var(--cyan);color:var(--cyan)}
+
+/* PC-only notice (shown on phones/tablets instead of the download button) */
+.pc-only{display:none;padding:16px 18px;border:1px solid var(--orange);background:#ff7a1a14;max-width:30em}
+.pc-only strong{display:block;font:700 22px/1.1 var(--display);letter-spacing:.08em;color:var(--orange);text-transform:uppercase;margin-bottom:6px}
+.pc-only p{font-size:14.5px;color:#d3dbe8}
+.pc-only button{margin-top:10px;background:none;border:1px solid #ffffff40;color:var(--text);padding:8px 14px;font:600 14px var(--body);cursor:pointer}
+@media (hover:none) and (pointer:coarse),(max-width:720px){
+  .dl-pc{display:none}
+  .pc-only{display:block}
+}
+
+/* sections */
+section{padding:88px 0}
+.eyebrow{font:600 15px/1 var(--display);letter-spacing:.22em;color:var(--cyan);text-transform:uppercase;margin-bottom:12px}
+h2{font-size:clamp(38px,6vw,64px);font-weight:700;margin-bottom:14px}
+.sub{color:var(--dim);max-width:38em}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);background:var(--panel)}
+.stats div{padding:26px 18px;text-align:center;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:800 clamp(38px,6vw,60px)/1 var(--display);color:var(--text)}
+.stats b em{font-style:normal;color:var(--orange)}
+.stats span{font-size:13.5px;color:var(--dim)}
+
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:40px}
+.feat article{background:var(--panel);padding:26px 24px 28px}
+.feat h3{font-size:26px;font-weight:700;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.feat h3 i{font:600 14px var(--display);color:var(--orange);letter-spacing:.16em;font-style:normal}
+.feat p{color:#b6c1d1;font-size:15px}
+
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;margin-top:48px}
+.split img{border:1px solid var(--line);width:100%}
+.split.rev{grid-template-columns:1fr 1.05fr}
+.split.rev img{order:2}
+
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.map{position:relative;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.map img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .5s}
+.map:hover img{transform:scale(1.04)}
+.map figcaption{position:absolute;inset:auto 0 0 0;padding:34px 16px 14px;background:linear-gradient(0deg,#07090df0,#07090d00)}
+.map b{display:block;font:700 26px/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+.map span{font-size:13.5px;color:#aab5c6}
+.map.t-o b{color:var(--orange)} .map.t-c b{color:var(--cyan)}
+
+.dl{background:linear-gradient(135deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:34px;margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.dl dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:15px;align-content:start}
+.dl dt{color:var(--dim)}
+.dl code{font:500 13px/1.5 ui-monospace,Consolas,monospace;word-break:break-all;color:#cfe9f3;background:#0a0e14;padding:6px 8px;display:block;border:1px solid var(--line)}
+.dl .go{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.dl .go p{font-size:14px;color:var(--dim)}
+
+ol.steps{counter-reset:s;list-style:none;display:grid;gap:14px;margin-top:30px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:54px 1fr;gap:16px;padding:18px 20px;background:var(--panel);border:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font:800 40px/1 var(--display);color:var(--orange)}
+ol.steps b{display:block;margin-bottom:2px}
+ol.steps span{color:#aab5c6;font-size:14.5px}
+.note{margin-top:18px;padding:14px 18px;border-left:3px solid var(--cyan);background:#27c8f20f;font-size:14.5px;color:#c4d3e0}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:34px}
+.card{background:var(--panel);border:1px solid var(--line);padding:24px}
+.card h3{font-size:24px;margin-bottom:12px;color:var(--orange)}
+.card ul{padding-left:1.1em;color:#b6c1d1;font-size:15px}
+.card li{margin:4px 0}
+.card table{width:100%;border-collapse:collapse;font-size:14.5px}
+.card td{padding:7px 0;border-bottom:1px solid var(--line);color:#b6c1d1;vertical-align:top}
+.card td:first-child{color:var(--dim);width:7.5em}
+
+footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:#b6c1d1}
+
+@media (max-width:900px){
+  .feat{grid-template-columns:1fr 1fr}
+  .maps{grid-template-columns:1fr 1fr}
+  .split,.split.rev{grid-template-columns:1fr}
+  .split.rev img{order:0}
+  .dl,.two{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .bar nav{display:none}
+  section{padding:60px 0}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .feat,.maps{grid-template-columns:1fr}
+  .hero{min-height:640px;padding-bottom:40px}
+  .hero::after{background:linear-gradient(0deg,#07090d 4%,#07090dcc 46%,#07090d55 100%)}
+  .dl{padding:22px}
+  ol.steps li{grid-template-columns:40px 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="logo" href="#top">IRON<b>DUEL</b></a>
+  <nav><a href="#features">특징</a><a href="#maps">맵</a><a href="#download">받기</a><a href="#play">플레이</a><a href="#specs">사양</a><a href="#credits">크레딧</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero">
+  <div class="wrap">
+    <div class="kicker"><i></i>1 vs 1 Arena FPS</div>
+    <h1>IRON<span>DUEL</span></h1>
+    <p class="lead">둘 중 하나만 서 있는다. 라운드마다 돈을 쓰고, 길목을 잡고, 킬캠으로 복기하는 1대1 전술 슈터.</p>
+    <div class="cta">
+      <a class="btn dl-pc" id="dl-hero" href="https://github.com/cit2zen/WebApps/releases/download/ironduel-v1.0.0/IronDuel_Win64_v1.0.0.zip">Windows 다운로드 <small>v1.0.0 · 580 MB</small></a>
+      <div class="pc-only" role="note">
+        <strong>Windows PC 전용</strong>
+        <p>IRON DUEL은 Windows 64비트 PC용 게임입니다. 휴대폰·태블릿에서는 받을 수 없어요. PC에서 이 페이지를 열어 받아 주세요.</p>
+        <button type="button" id="copy-link">이 페이지 주소 복사</button>
+      </div>
+      <a class="btn ghost" href="#maps">맵 둘러보기</a>
+    </div>
+    <div class="chips"><span class="chip hot">v1.0.0</span><span class="chip">Windows 64-bit</span><span class="chip">무료</span><span class="chip">솔로 · LAN 2인</span><span class="chip">한국어 / English</span></div>
+  </div>
+</div>
+
+<div class="stats"><div><b>5</b><span>대전 맵 + 사격장</span></div><div><b>3<em>단계</em></b><span>봇 난이도 · 래더 레이팅</span></div><div><b>2</b><span>1대1 · LAN 대전</span></div><div><b>KO<em>/</em>EN</b><span>한국어·영어 실시간 전환</span></div></div>
+
+<section id="features"><div class="wrap">
+  <div class="eyebrow">Features</div>
+  <h2>짧고 단단한 한 판</h2>
+  <p class="sub">상대는 단 한 명. 선 5승(3·5·7승 선택)으로 끝나는 라운드제라서 한 판이 10분 안팎입니다.</p>
+  <div class="feat">
+    <article><h3><i>01</i>구매 단계</h3><p>라운드 시작 전 10초 동안 소총·SMG·산탄총·마크스맨과 방탄복·수류탄을 삽니다. 이기면 더 벌고, 지면 보상이 쌓입니다.</p></article>
+    <article><h3><i>02</i>킬캠 · 플레이 오브 더 매치</h3><p>죽으면 상대 시점으로 마지막 3초를 다시 봅니다. 매치가 끝나면 가장 멋졌던 킬이 방송 화면처럼 나옵니다.</p></article>
+    <article><h3><i>03</i>봇 래더</h3><p>쉬움·보통·어려움 봇과 오프라인으로 붙고, 브론즈부터 아이언 듀얼리스트까지 레이팅이 오릅니다. 일일 도전과 업적 12개.</p></article>
+    <article><h3><i>04</i>움직임</h3><p>달리기·슬라이드·기울여 보기(Q/E)·맨틀과 볼트. 수류탄은 쥐고 있으면 신관이 줄어드는 쿠킹 방식입니다.</p></article>
+    <article><h3><i>05</i>무기와 스킨</h3><p>소총·SMG·산탄총·마크스맨·권총·유탄 발사기. 무기마다 반동 패턴이 달라 손에 익히는 맛이 있습니다. 레벨로 푸는 스킨 6종.</p></article>
+    <article><h3><i>06</i>키보드·마우스 / 게임패드</h3><p>Xbox 배치 게임패드를 꽂으면 안내가 버튼 표기로 바뀌고, 에임 어시스트도 켜져 있습니다. 접근성 옵션(HUD 크기, 흔들림 줄이기, 자막)도 있어요.</p></article>
+  </div>
+
+  <div class="split">
+    <img src="img/killcam.jpg" alt="킬캠 화면: 상대 시점으로 마지막 장면을 다시 보는 모습" loading="lazy" width="1280" height="720">
+    <div>
+      <div class="eyebrow">Killcam</div>
+      <h2 style="font-size:clamp(34px,5vw,52px)">왜 죽었는지 바로 보인다</h2>
+      <p class="sub">맞은 순간부터 상대의 시야로 재생하고, 마지막 0.4초는 슬로로 보여 줍니다. 서버가 4초치 움직임을 기록해 두기 때문에 지연 없이 다음 라운드로 넘어갑니다.</p>
+    </div>
+  </div>
+  <div class="split rev">
+    <img src="img/menu.jpg" alt="IRON DUEL 메인 메뉴" loading="lazy" width="1280" height="720">
+    <div>
+      <div class="eyebrow">Solo friendly</div>
+      <h2 style="font-size:clamp(34px,5vw,52px)">친구가 없어도 바로 시작</h2>
+      <p class="sub">메인 메뉴의 <b>플레이</b>에서 봇을 고르면 네트워크 없이 시작합니다. 처음이라면 3분 튜토리얼과 사격장(표적 10~75 m, 움직이는 표적, 정확도 보드)에서 손을 풀어 보세요.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="maps" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="eyebrow">Maps</div>
+  <h2>다섯 개의 아레나</h2>
+  <p class="sub">낮의 중앙 타워부터 비 오는 밤의 옥상까지. 맵마다 팀 색(주황 · 청록)과 랜드마크로 길을 읽게 만들었습니다.</p>
+  <div class="maps">
+    <figure class="map t-o"><img src="img/arena.jpg" alt="아레나" loading="lazy" width="1280" height="720"><figcaption><b>Arena</b><span>낮 · 중앙 타워를 둘러싼 대칭 전장</span></figcaption></figure>
+    <figure class="map t-c"><img src="img/docks.jpg" alt="부두" loading="lazy" width="1280" height="720"><figcaption><b>Docks</b><span>야간 컨테이너 부두 · 갠트리 다리</span></figcaption></figure>
+    <figure class="map t-o"><img src="img/foundry.jpg" alt="제철소" loading="lazy" width="1280" height="720"><figcaption><b>Foundry</b><span>용광로 홀 · 캣워크 · 비 오는 야적장</span></figcaption></figure>
+    <figure class="map t-c"><img src="img/station.jpg" alt="지하철역" loading="lazy" width="1280" height="720"><figcaption><b>Station</b><span>타일 승강장 · 선로 · 메자닌</span></figcaption></figure>
+    <figure class="map t-o"><img src="img/rooftops.jpg" alt="옥상" loading="lazy" width="1280" height="720"><figcaption><b>Rooftops</b><span>비 내린 밤 · 3층 옥상 · 크레인 다리</span></figcaption></figure>
+    <figure class="map t-c"><img src="img/range.jpg" alt="사격장" loading="lazy" width="1280" height="720"><figcaption><b>Firing Range</b><span>혼자 연습 · 10~75 m 표적</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <div class="eyebrow">Download</div>
+  <h2>Windows 빌드 받기</h2>
+  <p class="sub">설치 과정이 없습니다. 압축을 풀고 <code style="color:var(--orange)">IronDuel.exe</code>를 실행하면 됩니다.</p>
+  <div class="dl">
+    <dl>
+      <dt>버전</dt><dd>1.0.0 (2026-12-19)</dd>
+      <dt>파일</dt><dd>IronDuel_Win64_v1.0.0.zip</dd>
+      <dt>크기</dt><dd>580 MB (608,305,946 바이트)</dd>
+      <dt>플랫폼</dt><dd>Windows 10/11 64비트 · DirectX 12</dd>
+      <dt>SHA-256</dt><dd><code id="sha">797cb0699b0f7370a77b0e2ae7d0cfd9661984715b74bd15f0e820601a46d1c4</code></dd>
+    </dl>
+    <div class="go">
+      <a class="btn dl-pc" id="dl-main" href="https://github.com/cit2zen/WebApps/releases/download/ironduel-v1.0.0/IronDuel_Win64_v1.0.0.zip">다운로드 <small>.zip · 580 MB</small></a>
+      <div class="pc-only"><strong>Windows PC 전용</strong><p>PC에서 이 페이지를 열면 여기에 다운로드 버튼이 나타납니다.</p></div>
+      <p>받은 파일이 맞는지는 PowerShell에서 <code style="display:inline;padding:2px 6px">Get-FileHash IronDuel_Win64_v1.0.0.zip</code> 값을 위 SHA-256과 비교하면 됩니다. 파일은 GitHub Releases에서 내려받습니다.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="play" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="eyebrow">How to play</div>
+  <h2>실행과 대전</h2>
+  <ol class="steps">
+    <li><div><b>압축 풀기</b><span>zip 전체를 원하는 폴더에 풉니다(여유 공간 약 2 GB). 압축 프로그램에서 "모두 풀기"를 쓰세요.</span></div></li>
+    <li><div><b>IronDuel.exe 실행</b><span>실행이 안 되면 <code>Engine\Extras\Redist\en-us\vc_redist.x64.exe</code>를 한 번 설치하세요. 첫 실행은 셰이더를 준비하느라 메뉴가 늦게 뜰 수 있습니다.</span></div></li>
+    <li><div><b>봇과 대전 · 사격장 · 튜토리얼</b><span>메인 메뉴 PLAY / TRAINING에서 바로 시작합니다. 키 설정은 SETTINGS → 조작.</span></div></li>
+  </ol>
+  <div class="note"><b>Windows가 경고하면</b> — 개인이 만든, 코드 서명이 없는 프로그램이라 SmartScreen이 "PC를 보호했습니다"를 띄울 수 있습니다. <b>추가 정보 → 실행</b>을 누르면 됩니다. 방화벽 창은 멀티플레이에서만 필요하며 "개인 네트워크"를 허용하세요.</div>
+  <div class="two">
+    <div class="card"><h3>같이 하기 (최대 2명)</h3>
+      <ul>
+        <li>MULTIPLAYER에서 한 명이 <b>호스트</b>, 다른 한 명이 목록에서 <b>참가</b>하거나 호스트 IP를 입력해 접속합니다.</li>
+        <li>같은 공유기(LAN)에서는 그대로 됩니다. 포트는 <b>UDP 7777</b>.</li>
+        <li>인터넷 너머로 하려면 호스트가 공유기에서 UDP 7777을 열거나, 두 사람이 Tailscale 같은 가상 사설망으로 묶으면 됩니다. 별도 매치메이킹 서버는 없습니다.</li>
+      </ul></div>
+    <div class="card"><h3>알아 두면 좋은 것</h3>
+      <ul>
+        <li>저장(프로필·설정)은 <code>%LOCALAPPDATA%\IronDuel\Saved</code> 에만 생깁니다.</li>
+        <li>제거는 폴더 삭제로 끝입니다.</li>
+        <li>호스트가 곧 서버라서, 호스트의 인터넷이 느리면 상대가 느낍니다.</li>
+      </ul></div>
+  </div>
+</div></section>
+
+<section id="specs"><div class="wrap">
+  <div class="eyebrow">Specs</div>
+  <h2>권장 사양</h2>
+  <div class="two">
+    <div class="card"><h3>필수</h3>
+      <table>
+        <tr><td>OS</td><td>Windows 10 / 11 64비트</td></tr>
+        <tr><td>그래픽</td><td>DirectX 12(셰이더 모델 6) 지원 GPU — Lumen·Nanite를 씁니다</td></tr>
+        <tr><td>저장 공간</td><td>약 2 GB</td></tr>
+        <tr><td>입력</td><td>키보드·마우스 또는 Xbox 호환 게임패드</td></tr>
+      </table></div>
+    <div class="card"><h3>측정값 (개발 PC)</h3>
+      <table>
+        <tr><td>환경</td><td>RTX 5060 Laptop GPU · 1080p · 그래픽 "높음"</td></tr>
+        <tr><td>프레임</td><td>아레나 79 · 부두 68 · 제철소 72 · 지하철역 96 fps</td></tr>
+        <tr><td>비고</td><td>더 낮은 GPU에서의 최소 사양은 아직 측정하지 못했습니다. 설정에서 그래픽 품질을 낮출 수 있습니다.</td></tr>
+      </table></div>
+  </div>
+</div></section>
+
+<section id="credits" style="background:var(--panel);border-top:1px solid var(--line)"><div class="wrap">
+  <div class="eyebrow">Credits</div>
+  <h2>만든 사람 · 크레딧</h2>
+  <p class="sub">IRON DUEL은 <b>hs</b>가 만들었습니다. Unreal Engine 5.8(Epic Games)로 제작했습니다. Unreal is a trademark of Epic Games, Inc.</p>
+  <div class="two">
+    <div class="card"><h3>아트·사운드 출처</h3>
+      <ul>
+        <li>텍스처·소품: Poly Haven, ambientCG (CC0)</li>
+        <li>무기 모델: OpenGameArt — MikeMoon, ege (CC0)</li>
+        <li>사운드·음악: Kenney, OpenGameArt의 여러 제작자 (CC0)</li>
+        <li>캐릭터·기본 애니메이션·프로토타입 에셋: Epic Games 템플릿 콘텐츠</li>
+        <li>글꼴: Pretendard, Barlow Condensed (SIL OFL 1.1)</li>
+      </ul></div>
+    <div class="card"><h3>라이선스 전문</h3>
+      <ul>
+        <li>모든 출처·작성자·라이선스는 <a href="LICENSES.txt">LICENSES.txt</a>에 있고, 같은 파일이 zip 안에도 들어 있습니다.</li>
+        <li>이 게임은 비영리 무료 배포입니다. 문의: GitHub <a href="https://github.com/cit2zen/WebApps/issues">이슈</a></li>
+      </ul></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 hs · IRON DUEL v1.0.0</span>
+  <span><a href="https://github.com/cit2zen/WebApps/releases/tag/ironduel-v1.0.0">릴리스 노트</a> · <a href="LICENSES.txt">라이선스</a></span>
+</div></footer>
+
+<script>
+(function () {
+  // 휴대폰에서 받은 사람이 PC로 주소를 옮길 수 있게 현재 페이지 주소만 복사한다.
+  var b = document.getElementById('copy-link');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var url = location.href.split('#')[0];
+    var done = function () { b.textContent = '복사했어요'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { b.textContent = url; });
+    } else { b.textContent = url; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -35,7 +35,7 @@ server {
 
     # 게임은 test.cityzen.kr/<게임>/ 으로 옮겼다(2026-12-17). 옛 주소 games.cityzen.kr/<게임>/ 은 301.
     # subway의 .br 위치(위)가 먼저 맞아야 하므로 정규식 위치 중 맨 끝에 둔다.
-    location ~ ^/(reaction-duel|fps|hanbut|doltap|bunri|subway|pacman|tetris|apple-game|yaong|doom-shooter|aurora-hands)(/|$) {
+    location ~ ^/(reaction-duel|fps|hanbut|doltap|bunri|ironduel|subway|pacman|tetris|apple-game|yaong|doom-shooter|aurora-hands)(/|$) {
         if ($host = games.cityzen.kr) {
             return 301 https://test.cityzen.kr$request_uri;
         }
